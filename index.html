@@ -328,6 +328,10 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 66%,rgba(0,0,0,0) 100%);
   mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 66%,rgba(0,0,0,0) 100%);
   animation:tap var(--d,.5s) ease-in-out var(--dl,0s) infinite}
+.micro{display:none}
+@supports ((-webkit-mask-image:radial-gradient(#000,#0000)) or (mask-image:radial-gradient(#000,#0000))){
+  .micro{display:block}
+}
 .micro[data-char="yuri"]{--d:.54s;--dl:-.2s}
 .micro[data-char="luna"]{--d:2.9s;--dl:-.4s;animation-name:swish}
 .micro[data-char="ami"]{--d:.49s;--dl:-.62s}
