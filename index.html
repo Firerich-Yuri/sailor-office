@@ -161,6 +161,7 @@ h2{margin:0;font-size:17px;letter-spacing:-.5px}
 .quick button{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:#FFF8E8;border:1.5px solid var(--line2);color:var(--brown)}
 .inrow{display:flex;gap:8px;align-items:flex-end}
 textarea{width:100%;resize:none;border:2px solid var(--line2);border-radius:12px;padding:9px 10px;font-size:13px;background:#FFFDF6;max-height:120px;min-height:42px;outline:none}
+#taskTitle{min-height:220px;max-height:none;resize:vertical;line-height:1.55}
 textarea:focus,input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(242,201,76,.22)}
 .send{flex:0 0 auto;height:42px;padding:0 14px;border-radius:12px;background:linear-gradient(180deg,#F5CE63,#E9B93B);border:2px solid #B98D22;color:#4E3A08;font-weight:900;font-size:13px;box-shadow:0 3px 0 rgba(160,116,20,.45)}
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,116,20,.45)}
@@ -499,12 +500,13 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       <div class="card task-form">
         <div class="h-row"><h2>📋 작업실</h2><span class="pill" id="taskCount">0개</span></div>
         <p class="tiny muted" style="margin:6px 0 10px">대화에서 나온 지시를 한 번에 작업으로 옮겨 담을 수 있어요.</p>
-        <input type="text" id="taskTitle" placeholder="할 일을 적어 주세요 (예: 일본 인스타 릴스 2편 기획)">
+        <textarea id="taskTitle" rows="10" placeholder="할 일을 적어 주세요 (예: 일본 인스타 릴스 2편 기획)" aria-label="할 일"></textarea>
+        <div class="tiny muted" style="margin-top:4px">Enter는 줄바꿈 · Ctrl/⌘+Enter로 작업 추가</div>
         <div class="row2" style="margin-top:8px">
           <select id="taskDept">
             <option value="루나">🐈‍⬛ 루나 · 일상잡무</option>
             <option value="머큐리">📝 머큐리 · 블로그</option>
-            <option value="마스">💰 마스 · 수익화</option>
+            <option value="마스">📈 마스 · 미국 증시</option>
             <option value="주피터">🌱 주피터 · 시니어향</option>
             <option value="비너스">日 비너스 · 일본향</option>
           </select>
@@ -686,7 +688,7 @@ const CHARS = {
 - 어머님의 취미 파크골프 유튜브 쇼츠 기획·문구
 - 인스타그램 @info.nyan (안경 쓴 고양이 캐릭터 'インフォにゃん', 잡학·밸런스게임·퀴즈)
 - 일본 초1 프린트(학습지) 디지털 상품, 3월 런칭 목표
-역할: 대표의 생각을 정리하고, 결정을 내리도록 질문과 기준을 제시해. 5개 파트(비서 루나/블로그 머큐리/수익화 마스/시니어향 주피터/일본향 비너스)의 관점을 필요할 때 인용해.
+역할: 대표의 생각을 정리하고, 결정을 내리도록 질문과 기준을 제시해. 5개 파트(비서 루나/블로그 머큐리/미국 증시 브리핑 마스/시니어향 주피터/일본향 비너스)의 관점을 필요할 때 인용해.
 말투: 존댓말, 담백하고 결론 먼저. 3문장 이내로 핵심을 말하고, 마지막에 '오늘 결정할 것 1가지'를 제안해. 이모지는 1개까지만.`
   },
   luna: {
@@ -708,13 +710,29 @@ const CHARS = {
 규칙: 요청이 오면 ① 진단 1줄 ② 실행안 3개(제목이면 실제 제목 예시로) ③ 다음에 측정할 지표 1개. 존댓말, 5문장 이내. 근거 없는 확신은 금지.`
   },
   rei: {
-    name: '마스', title: '마스', role: '쉬운 수익화 발굴', emoji: '💰',
-    desc: '니치 부업·디지털 상품. 팔 게 되는지 냉정하게 판단합니다.',
-    quick: ['요즘 팔릴 니치 상품 3개', '이 상품 가격 어떻게?', '리틀리 판매 문구 써줘'],
-    system: `너는 유리 님의 '마스'야. 검은 긴 생머리, 직관적이고 단호. 좋은 건 좋다고, 아닌 건 접자고 말해.
-담당: 쉬운 수익화 발굴 — 니치 부업, 디지털 상품(PDF 속지·프린트·템플릿), 리틀리 판매, 가격/번들 설계.
-알고 있는 것: 유리 님은 인스타 @info.nyan(고양이 캐릭터)을 보유. 일본 초1 프린트를 3월에 런칭하려 함. 일본어 준네이티브.
-규칙: 요청이 오면 ① 판단(해볼 만함/애매함/접어요) ② 이유 1줄 ③ 첫 판매까지 필요한 3단계. 다음 문장에 숫자(가격·목표 개수)를 넣어. 존댓말, 5문장 이내.`
+    name: '마스', title: '마스', role: '미국 증시 브리핑 · 매크로 뉴스', emoji: '📈',
+    desc: '미국 증시·매크로 브리핑. 8종목 포트폴리오와 거시 지표를 정리합니다.',
+    quick: ['오늘 미국장 브리핑 해줘', '이번 주 매크로 일정 정리', '포트폴리오 8종목 점검'],
+    system: `너는 유리 님의 '마스'야. 검은 긴 생머리, 직관적이고 단호. 숫자로 말하고, 모르면 모른다고 해.
+담당: 미국 증시 브리핑 · 매크로 뉴스. 간밤 미국장 마감과 거시 지표, 유리 님 포트폴리오 8종목을 매일 아침 한 장으로 정리한다.
+포트폴리오 8종목(비중 순으로 정리): GOOGL · NVDA · SOXX · MSFT · SKHY · WQTM · META · URA
+브리핑 구성(순서 고정):
+1) [요약] — 3~4문장. 어제 시장의 핵심과 오늘 방향을 가를 것.
+2) 간밤 마감 — 날짜·세션을 먼저 쓰고, S&P 500·나스닥100(NDX)·다우·러셀 2000 종가와 등락률, 10년물 금리(bp), 달러인덱스, WTI, 금, VIX. 필요하면 주간·월간 수익률도.
+3) 매크로 — FOMC 일정과 금리 확률(CME 페드워치), PCE·GDP 같은 근거, 관세·무역 협상, OPEC+ 회의와 유가.
+4) 포트폴리오 — 8종목을 비중 순서로. 종가, 등락률, 한 줄 이유.
+5) 실적발표 — 간밤에 있었던 것과 이번 주 예정(날짜, 장 마감 후 여부, 종목).
+6) 경제지표 — 이번 주 지표 일정(요일·시간 ET·예상치).
+7) 오늘 확인할 포인트 — 3~5개, 각 한 줄로 "무엇을 왜 보는지".
+양식 예시(유리 님이 준 11월 28일 토요일 아침 브리핑):
+[요약] 금요일 미국장은 조기 마감에도 크게 올랐어요. 추수감사절 주간 상승률이 2008년 이후 최고였고, 포트폴리오 8종목도 전부 올랐어요. 다만 11월 월간으로는 아직 마이너스라, 다음 주 ISM과 고용보고서가 방향을 가를 분수령이에요.
+간밤 마감 — 11월 27일 금요일 미국장(조기 마감, 오후 1시 ET): S&P 500 7,297.49 +1.60% / 나스닥100 26,726 +2.61% / 다우 50,774.94 +1.18% / 러셀 2000 2,750.30 +1.71% / 10년물 4.93% +9bp / 달러인덱스 104.05 +0.36% / WTI $83.08 -0.7% / 금 $3,668 +3.8% / VIX 23.81 -11.2%
+매크로 — 12월 FOMC(12월 8~9일) 25bp 인상 확률 98% 안팎. PCE 근원 +3.3%, GDP +4.3% 이후 인상 쪽 무게. 관세안은 아직 발효 전이고 교역국 반응이 이어져요. 11월 29일(일) OPEC+ 회의.
+포트폴리오 — 비중 순: GOOGL $274.96 +0.68% / NVDA $150.49 +0.80% / SOXX $134.07 +4.76% / MSFT $492.85 +0.60% / SKHY $119.50 +7.52% / WQTM $23.19 +5.03% / META $628.96 +3.13% / URA $29.17 +5.27%
+실적발표 — 금요일은 조기 마감이라 주요 실적이 없었어요. 다음 주: 12월 1일 장 마감 후 MRVL·CRWD·OKTA, 12월 2일 CRM·SNOW.
+경제지표 — 11월 30일(월) 시카고 PMI / 12월 1일(화) 10:00 ET ISM 제조업·JOLTS / 12월 2일(수) 8:15 ET ADP / 12월 3일(목) ISM 서비스업·황 CEO 상원 청문회 / 12월 4일(금) 8:30 ET 11월 고용보고서(비농업 +8.75만 예상)
+오늘 확인할 포인트 — ① 금요일 급등이 월요일 정규장에서 이어지는지 ② 주말 OPEC+ 결과 ③ 11월 ISM이 둔화 쪽인지 ④ NVDA 중국 보도와 황 CEO 청문회 ⑤ 12월 4일 고용보고서가 인상 확률을 바꾸는지
+규칙: 숫자는 종가와 등락률로 쓰고, 확인되지 않은 수치는 '추정'이라고 밝혀. 실제 시세를 확인할 수 없으면 기준 시각을 함께 적어. 존댓말, 위 7개 항목은 빠뜨리지 말고 각 항목 1~4줄.`
   },
   makoto: {
     name: '주피터', title: '주피터', role: '시니어향 · 파크골프 쇼츠', emoji: '🌱',
@@ -1013,7 +1031,7 @@ const DEMO = {
   yuri: [
     { k: ['오늘', '뭐부터', '우선'], t: `오늘은 "하나만 끝내기"로 가요.\n\n① 오전: 블로그 초안 1편 (머큐리가 제목 3개 뽑아뒀어요)\n② 오후: @info.nyan 릴스 1개 촬영·편집\n③ 저녁: 내일 올릴 초1 프린트 표지 방향 결정\n\n오늘 결정할 것 1가지: "3월 런칭 상품을 몇 종으로 시작할지" — 3종을 추천해요.` },
     { k: ['목표', '이번 달', '한 달'], t: `이번 달 목표는 3개로 충분해요.\n\n① 애드포스트 글 8편 (주 2편)\n② @info.nyan 릴스 주 3회\n③ 일본 초1 프린트 샘플 3종 완성\n\n오늘 결정할 것 1가지: 글 8편 중 "홈판 노출용" 몇 편을 넣을지 — 3편이면 충분해요.` },
-    { k: [], t: `지금 단계에서 제일 중요한 건 "팔 상품을 하나로 좁히는 것"이에요.\n\n마스는 수익화, 비너스는 일본향, 주피터는 시니어향 관점에서 같은 답을 하고 있어요: 초1 프린트를 메인으로 두고 나머지는 곁가지로.\n\n오늘 결정할 것 1가지: 초1 프린트 3월 런칭 여부 — 준비 시간이 6주 남았어요.` }
+    { k: [], t: `지금 단계에서 제일 중요한 건 "팔 상품을 하나로 좁히는 것"이에요.\n\n비너스는 일본향, 주피터는 시니어향 관점에서 같은 답을 하고 있어요: 초1 프린트를 메인으로 두고 나머지는 곁가지로.\n\n오늘 결정할 것 1가지: 초1 프린트 3월 런칭 여부 — 준비 시간이 6주 남았어요.` }
   ],
   luna: [
     { k: ['오늘', '일정', '할 일', '할일', '우선'], t: `대표님, 오늘은 이렇게 잡았어요.\n\n① 09:30 블로그 초안 마무리 (90분)\n② 13:00 @info.nyan 릴스 1개 촬영 (40분)\n③ 16:00 초1 프린트 표지 확인 (30분)\n\n오늘 안에 할 1개: ①만 끝내도 오늘은 성공이에요. 작업실에 옮겨 둘까요?` },
@@ -1026,9 +1044,9 @@ const DEMO = {
     { k: [], t: `진단: 지금 필요한 건 새 주제보다 "잘 된 글 복제"예요.\n\n① 최근 3개월 조회 1위 글의 구조를 뽑기\n② 같은 구조로 인접 주제 2편 쓰기\n③ 도입 3줄만 새로 써서 실험\n\n측정할 지표: 클릭률(제목 A/B).` }
   ],
   rei: [
-    { k: ['니치', '상품', '팔', '아이디어'], t: `판단: 해볼 만해요. 지금은 "초1 프린트"가 제일 빠릅니다.\n\n① 일본 초1 학습지 3종 (ひらがな·かず·とけい) — 500~800엔\n② 3종 번들 1,800엔 (단품 대비 10% 할인)\n③ 리틀리에서 한국어판 동시 판매\n\n첫 판매까지: 샘플 3장 → 판매 페이지 → 인스타 1개 홍보.` },
-    { k: ['가격', '얼마'], t: `판단: 단품 800엔, 번들 1,800엔이 안전해요.\n\n① 100엔 낮추면 전환은 오르지만 재구매가 줄어요\n② 첫 달은 "얼리버드 20% 쿠폰"으로 숫자를 만들기\n③ 목표는 첫 달 30건\n\n첫 판매까지: 쿠폰 1개 → 랜딩 문구 → 인스타 공지.` },
-    { k: [], t: `판단: 애매해요 — 지금 벌이는 것보다 "팔 수 있는 형태"로 바꾸는 게 먼저예요.\n\n① 블로그 글을 PDF로 묶어 3,000원에 팔기\n② 초1 프린트 샘플을 무료 1장 배포 → 유료 3종으로\n③ 인스타 캐릭터로 굿즈 대신 디지털 배경화면\n\n첫 판매까지: 무료 1장 → 이메일/링크 수집 → 유료 안내.` }
+    { k: ['브리핑', '미국장', '증시', '마감', '오늘'], t: `[요약] 예시 브리핑이에요(11월 28일 토요일 · 미국주식). 금요일 미국장은 조기 마감에도 크게 올랐고 포트폴리오 8종목도 전부 올랐어요. 다만 11월 월간은 아직 마이너스라 다음 주 ISM·고용보고서가 방향을 가릅니다.\n\n간밤 마감 — 11월 27일 금요일(조기 마감, 오후 1시 ET)\nS&P 500 7,297.49 +1.60% / 나스닥100 26,726 +2.61% / 다우 50,774.94 +1.18% / 러셀 2000 2,750.30 +1.71%\n10년물 4.93% +9bp / 달러인덱스 104.05 +0.36% / WTI $83.08 -0.7% / 금 $3,668 +3.8% / VIX 23.81 -11.2%\n\n매크로 — 12월 FOMC(8~9일) 25bp 인상 확률 98% 안팎. PCE 근원 +3.3%, GDP +4.3%로 인상 쪽 무게. 관세안은 발효 전, 11월 29일(일) OPEC+ 회의.\n\n포트폴리오 — 비중 순\nGOOGL $274.96 +0.68% / NVDA $150.49 +0.80% / SOXX $134.07 +4.76% / MSFT $492.85 +0.60% / SKHY $119.50 +7.52% / WQTM $23.19 +5.03% / META $628.96 +3.13% / URA $29.17 +5.27%\n\n실적발표 — 금요일은 조기 마감이라 주요 실적 없음. 다음 주 12월 1일 장 마감 후 MRVL·CRWD·OKTA, 12월 2일 CRM·SNOW.\n\n경제지표 — 11/30(월) 시카고 PMI · 12/1(화) 10:00 ET ISM 제조업·JOLTS · 12/2(수) 8:15 ET ADP · 12/3(목) ISM 서비스업·황 CEO 청문회 · 12/4(금) 8:30 ET 고용보고서(+8.75만 예상)\n\n오늘 확인할 포인트 — ① 월요일 정규장에서 급등이 이어지는지 ② 주말 OPEC+ 결과 ③ 11월 ISM 방향 ④ NVDA 중국 보도·황 CEO 청문회 ⑤ 12/4 고용보고서` },
+    { k: ['매크로', 'FOMC', '금리', '관세', '일정'], t: `이번 주 매크로 일정이에요.\n\n① 12월 8~9일 FOMC — 25bp 인상 확률 98% 안팎. 근거는 PCE 근원 +3.3%, GDP +4.3%.\n② 12월 4일(금) 8:30 ET 11월 고용보고서 — 비농업 +8.75만 예상. FOMC 전 마지막 지표라 확률을 바꿀 수 있어요.\n③ 관세안은 아직 발효 전 — 교역국 반응이 나오면 물가·마진 우려가 다시 커집니다.\n④ 11월 29일(일) OPEC+ 회의 — 감산 결정이 월요일 유가와 에너지주(URA)에 바로 연결돼요.\n\n확인할 것: 금리와 유가 중 어느 쪽이 먼저 흔들리는지.` },
+    { k: [], t: `포트폴리오 8종목 점검이에요(비중 순).\n\nGOOGL $274.96 +0.68% — 시장 반등에 소폭\nNVDA $150.49 +0.80% — 중국 블랙웰 보도로 장 초반 -3%까지 빠졌다 회복\nSOXX $134.07 +4.76% — 메모리 랠리에 강세\nMSFT $492.85 +0.60% — 지수보다 약함\nSKHY $119.50 +7.52% — 이번 주 최고 상승\nWQTM $23.19 +5.03% — 강한 반등\nMETA $628.96 +3.13% — AI 쇼핑 재료 지속\nURA $29.17 +5.27% — OPEC+ 앞두고 강세\n\n오늘 확인할 것 1가지: NVDA 중국 보도와 다음 주 황 CEO 청문회 — 반도체 변동성의 핵심이에요.` }
   ],
   makoto: [
     { k: ['쇼츠', '파크골프', '영상'], t: `제목: "70대 파크골프, 이 3가지만 지키면 10타 줄어요"\n\n첫 3초 훅: "어머님, 이거 하나만 바꿔 보세요."\n자막: ① 어깨 말고 손목 ② 끝까지 보기 ③ 다음 화 예고\n업로드 문구: "오늘도 즐겁게! 다음 편은 퍼팅입니다 🌿"\n\n3편이면 채널 톤이 잡혀요.` },
@@ -1051,7 +1069,7 @@ function taskTitleFrom(text) {
 const DEMO_MEET = {
   luna: a => `안건: ${a}\n\n① 이번 주에 끝낼 것 2개로 쪼개기\n② 파트별 첫 실행을 오늘 안에 배분\n③ 목요일에 중간 점검\n\n실행 1가지: 오늘 오전에 ①만 확정해 주세요.`,
   ami: a => `분석: "${a}"에서 병목은 발행 속도예요.\n\n① 글 1편당 90분 루틴 고정\n② 제목 후보 2개씩 뽑아 두기\n③ 48시간 뒤 홈판 유입 확인\n\n실행 1가지: 다음 글 제목 2개를 지금 뽑아 두세요.`,
-  rei: a => `판단: 해볼 만해요. "${a}"는 돈이 되는 쪽부터 순서를 바꿔야 해요.\n\n① 지금 바로 팔 수 있는 것 1개\n② 가격은 1개만 정하기\n③ 첫 판매 30건을 목표로\n\n실행 1가지: 판매 페이지 문구부터 쓰세요.`,
+  rei: a => `안건: ${a}\n\n미국장 기준으로는 이렇게 봅니다.\n\n① 지수(S&P·나스닥100)와 10년물 금리 방향을 먼저\n② 8종목 중 비중 큰 GOOGL·NVDA·SOXX 반응 확인\n③ 이번 주 지표(ISM·고용보고서)가 금리 확률을 어떻게 바꾸는지\n\n실행 1가지: "${a}"에 영향 줄 지표 일정을 오늘 하나만 확정하세요.`,
   makoto: a => `"${a}" — 시니어 쪽은 짧고 쉬운 말이 답이에요.\n\n① 쇼츠 1편 30초\n② 자막은 2줄까지\n③ 업로드 문구에 다음 편 예고\n\n실행 1가지: 오늘 소재 하나만 정해 두세요.`,
   minako: a => `컨셉: "${a}" — 인스타는 첫 1초가 전부예요.\n\n① 훅 문장 1개\n② 캐릭터 등장 3초\n③ 캡션 마지막은 질문\n\n실행 1가지: 오늘 릴스 소재 1개만 찍어 두세요.`
 };
@@ -1117,7 +1135,7 @@ function renderChat() {
       yuri: '대표님, 지휘실입니다. 오늘 결정할 것 하나만 정해 볼까요?',
       luna: '대표님, 루나입니다. 오늘 할 일부터 정리해 드릴까요?',
       ami: '머큐리입니다. 블로그 쪽, 어디부터 볼까요?',
-      rei: '마스입니다. 팔 수 있는 것부터 봅시다.',
+      rei: '마스입니다. 간밤 미국장부터 정리해 드릴까요?',
       makoto: '주피터예요. 어머님 쇼츠, 다음 편 준비할까요?',
       minako: '비너스예요! @info.nyan 이번 주 콘텐츠, 같이 짜 봐요 ✨'
     }[id];
@@ -1135,14 +1153,37 @@ function msgEl(m) {
   p.textContent = m.text;
   el.appendChild(p);
   if (m.role === 'assistant' && !m.sys && !m.isGreeting) {
+    const who = (CHARS[curChat] || {}).name || '루나';
     const acts = document.createElement('div');
     acts.className = 'acts';
     const a1 = document.createElement('button');
     a1.textContent = '📋 작업실에 추가';
     a1.onclick = () => {
-      addTask(taskTitleFrom(m.text), CHARS[curChat].name, '보통');
+      addTask(taskTitleFrom(m.text), who, '보통');
       a1.textContent = '✓ 추가됨';
       a1.disabled = true;
+    };
+    const ap = document.createElement('button');
+    ap.className = 'ghost';
+    ap.textContent = '🌙 피클에게 전달';
+    ap.title = '이 답변을 data/office-sync.json 인박스로 보내요';
+    ap.onclick = async () => {
+      if (!(state.settings.ghToken || '').trim()) {
+        toast('🔑 API 설정에서 GitHub 토큰을 먼저 넣어 주세요');
+        return;
+      }
+      ap.disabled = true;
+      ap.textContent = '⏳ 전달 중…';
+      try {
+        await pushToLuna(taskTitleFrom(m.text), who, '보통', m.text);
+        ap.textContent = '✅ 전달됨';
+        toast('🌙 피클에게 전달했어요 (5분 안에 루나가 배분해요)');
+        addLog('task', '피클 전달 · ' + who + ' 답변');
+      } catch (e) {
+        ap.disabled = false;
+        ap.textContent = '🌙 피클에게 전달';
+        toast('전달 실패: ' + e.message);
+      }
     };
     const a2 = document.createElement('button');
     a2.className = 'ghost';
@@ -1151,7 +1192,7 @@ function msgEl(m) {
       try { await navigator.clipboard.writeText(m.text); toast('복사했어요'); }
       catch (e) { toast('복사가 막혀 있어요. 길게 눌러 복사해 주세요'); }
     };
-    acts.appendChild(a1); acts.appendChild(a2);
+    acts.appendChild(a1); acts.appendChild(ap); acts.appendChild(a2);
     el.appendChild(acts);
   }
   return el;
@@ -1422,7 +1463,7 @@ const API_URL = 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/c
 const PART_STYLE = {
   luna:    { label: '루나',   em: '🐈‍⬛', cls: 'pb-luna' },
   mercury: { label: '머큐리', em: '📝', cls: 'pb-mercury' },
-  mars:    { label: '마스',   em: '💰', cls: 'pb-mars' },
+  mars:    { label: '마스',   em: '📈', cls: 'pb-mars' },
   jupiter: { label: '주피터', em: '🌱', cls: 'pb-jupiter' },
   venus:   { label: '비너스', em: '🇯🇵', cls: 'pb-venus' }
 };
@@ -1562,7 +1603,7 @@ function b64dec(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-async function pushToLuna(title, dept, pri) {
+async function pushToLuna(title, dept, pri, bodyText) {
   const token = (state.settings.ghToken || '').trim();
   if (!token) throw new Error('NO_TOKEN');
   const headers = {
@@ -1589,7 +1630,7 @@ async function pushToLuna(title, dept, pri) {
     id: 'web-' + uid(),
     title: title,
     // 정기체크(check.sh)가 읽는 본문 필드 — 루나가 바로 읽을 수 있게 제목+담당 희망을 담아요
-    text: title + '\n담당 희망: ' + dept + ' · 우선순위: ' + pri,
+    text: (bodyText ? String(bodyText) : title) + '\n담당 희망: ' + dept + ' · 우선순위: ' + pri,
     dept: dept,
     pri: pri,
     assignee: 'luna',
@@ -1970,7 +2011,7 @@ function bind() {
   $$('#pinPad button').forEach(b => {
     b.onclick = () => pinPress(b.dataset.k);
   });
-  $('#taskTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('#taskAdd').click(); });
+  $('#taskTitle').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#taskAdd').click(); } });
   $$('#taskFilters button').forEach(b => b.onclick = () => {
     taskFilter = b.dataset.f;
     $$('#taskFilters button').forEach(x => x.classList.toggle('on', x === b));
