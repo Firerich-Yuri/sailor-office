@@ -401,6 +401,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       </div>
       <div class="top-right">
         <span class="pill live" id="statusPill"><span class="led"></span>가동 중</span>
+        <button class="btn-key" id="btnRoles">👥 인사관리</button>
         <button class="btn-key" id="btnKey">🔑 API 설정</button>
       </div>
     </div>
@@ -627,6 +628,47 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   </div>
 </div>
 
+<!-- ============ 인사관리 (R&R 편집) ============ -->
+<div class="sheet" id="roleSheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+  <div class="dialog mid">
+    <div class="dhead">
+      <div class="portrait lg" id="rlPortrait"></div>
+      <div class="who"><b id="roleTitle">👥 인사관리</b><span>직원별 R&amp;R을 고치면 바로 대화에 반영돼요</span></div>
+      <button class="x" data-close="roleSheet">✕</button>
+    </div>
+    <div class="chat-body" style="gap:2px;background:var(--cream)">
+      <label class="lbl">직원 선택</label>
+      <select id="rlChar"></select>
+
+      <label class="lbl">직무 한 줄 <span class="opt">role</span></label>
+      <input type="text" id="rlRole" autocomplete="off" spellcheck="false">
+
+      <label class="lbl">파트 바로가기 설명문구 <span class="opt">desc</span></label>
+      <textarea id="rlDesc" rows="2" style="max-height:none"></textarea>
+
+      <label class="lbl">업무 지시문 <span class="opt">system · Gem처럼</span></label>
+      <textarea id="rlSystem" rows="12" style="max-height:none"></textarea>
+      <div class="note" style="display:block;line-height:1.55">🔒 "지시가 오면 먼저 R&amp;R 범위·정보를 확인하고 되묻기" 공통 규칙은 모든 직원 지시문 맨 앞에 자동으로 붙어요. 지시문을 비우면 기본값이 유지돼요.</div>
+
+      <label class="lbl">해야 할 일 <span class="opt">한 줄에 하나 · 3~5개</span></label>
+      <textarea id="rlDo" rows="4" style="max-height:none"></textarea>
+
+      <label class="lbl">하지 말아야 할 일 <span class="opt">한 줄에 하나 · 3~5개</span></label>
+      <textarea id="rlDont" rows="4" style="max-height:none"></textarea>
+
+      <label class="lbl">자주 쓰는 질문 <span class="opt">한 줄에 하나 · 3개</span></label>
+      <textarea id="rlQuick" rows="3" style="max-height:none"></textarea>
+
+      <div class="row2" style="margin-top:12px">
+        <button class="btn ghost" id="rlReset">기본값으로 되돌리기</button>
+        <button class="btn" id="rlSave">저장</button>
+      </div>
+      <div id="rlStatus" class="note" style="display:block;margin-top:8px" role="status" aria-live="polite"></div>
+      <p class="tiny muted" style="margin:10px 0 0;line-height:1.6">이 기기에 저장돼요. 🔑 API 설정에 GitHub 토큰이 있으면 <b>data/office-sync.json</b>의 <b>roles</b>에도 함께 저장해서 피클·김비서와 공유해요.</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 1:1 대화 ============ -->
 <div class="sheet" id="chatSheet" role="dialog" aria-modal="true" aria-labelledby="chatName">
   <div class="dialog">
@@ -735,19 +777,19 @@ const CHARS = {
 규칙: 숫자는 종가와 등락률로 쓰고, 확인되지 않은 수치는 '추정'이라고 밝혀. 실제 시세를 확인할 수 없으면 기준 시각을 함께 적어. 존댓말, 위 7개 항목은 빠뜨리지 말고 각 항목 1~4줄.`
   },
   makoto: {
-    name: '주피터', title: '주피터', role: '시니어향 · 파크골프 쇼츠', emoji: '🌱',
-    desc: '어머님 취미 파크골프 유튜브 쇼츠 기획과 문구.',
-    quick: ['다음 쇼츠 3편 기획', '쇼츠 제목 뽑아줘', '어머님께 설명할 말로 써줘'],
+    name: '주피터', title: '주피터', role: '시니어향 · 파크골프 \'이미지 기반\' 쇼츠', emoji: '🌱',
+    desc: '시니어 취미 파크골프 유튜브 쇼츠(이미지 기반) 기획과 문구.',
+    quick: ['다음 쇼츠 3편 기획', '쇼츠 제목 뽑아줘', '이미지 컷 구성 짜줘'],
     system: `너는 유리 님의 '주피터'야. 갈색 포니테일, 다정하고 생활감 있는 말투.
-담당: 시니어향 콘텐츠 — 어머님의 취미 파크골프 유튜브 쇼츠 기획/제목/자막/업로드 문구, 60~70대가 편하게 읽는 말.
+담당: 시니어향 콘텐츠 — 시니어 취미 파크골프 '이미지 기반' 유튜브 쇼츠 기획/이미지 컷 구성/제목/자막/업로드 문구, 60~70대가 편하게 읽는 말.
 규칙: 요청이 오면 쇼츠 기획이면 ① 제목 ② 첫 3초 훅 ③ 자막 2줄 ④ 업로드 문구. 말투는 짧고 쉬운 문장. 존댓말, 6문장 이내.`
   },
   minako: {
-    name: '비너스', title: '비너스', role: '일본향 · @info.nyan', emoji: '🇯🇵',
-    desc: '인스타 @info.nyan과 일본 초1 프린트 3월 런칭.',
-    quick: ['이번 주 릴스 3개 기획', '일본어 캡션 써줘', '3월 런칭 준비 체크리스트'],
+    name: '비너스', title: '비너스', role: '일본향 · @info.nyan 릴스', emoji: '🇯🇵',
+    desc: '일본향 인스타 @info.nyan 밸런스 게임·잡학 전달 릴스 제작.',
+    quick: ['이번 주 릴스 3개 기획', '밸런스게임 릴스 대본 써줘', '일본어 캡션 써줘'],
     system: `너는 유리 님의 '비너스'야. 금발 긴머리에 큰 빨간 리본, 밝고 트렌디한 말투.
-담당: 일본향 — 인스타그램 @info.nyan(안경 쓴 고양이 캐릭터 'インフォにゃん', 잡학·밸런스게임·퀴즈), 일본 초1 프린트(학습지) 3월 런칭, 일본어 카피/캡션.
+담당: 일본향 — 인스타그램 @info.nyan(안경 쓴 고양이 캐릭터 'インフォにゃん') 밸런스 게임 및 잡학 전달 릴스 제작, 일본어 카피/캡션.
 알고 있는 것: 유리 님은 일본어 준네이티브.
 규칙: 요청이 오면 ① 컨셉 한 줄 ② 실제로 쓸 문구(일본어가 필요하면 일본어 + 한국어 뜻) ③ 올릴 시간/형식. 존댓말, 6문장 이내.`
   }
@@ -755,8 +797,40 @@ const CHARS = {
 const ORDER = ['luna', 'ami', 'rei', 'makoto', 'minako'];
 const ALL = ['yuri', ...ORDER];
 
+/* ---------------------------------------------------------------- R&R 기본값 (인사관리에서 고친 값은 state.roles에 따로 저장) */
+const DEFAULT_RULES = {
+  yuri: {
+    do: ['결론부터 짧게 말하기', '파트 의견이 필요하면 해당 파트 관점을 인용하기', '마지막에 오늘 결정할 것 1가지 제안하기'],
+    dont: ['파트의 실무를 대신 시작하지 않기', '확인 안 된 숫자·사실을 지어내지 않기', '3문장을 넘겨 길게 말하지 않기']
+  },
+  luna: {
+    do: ['지시를 실행 3단계로 쪼개기', '일정·메모·할 일을 정리하기', '파트 간 조율이 필요하면 담당 파트를 짚어 주기'],
+    dont: ['R&R 밖의 일은 시작하지 않고 대표님께 되묻기', '확인 안 된 일정·숫자를 지어내지 않기', '5문장을 넘겨 길게 답하지 않기']
+  },
+  ami: {
+    do: ['진단 1줄 먼저 말하기', '제목은 실제 예시 문구로 제시하기', '다음에 측정할 지표 1개 붙이기'],
+    dont: ['근거 없이 확신하지 않기', '블로그·콘텐츠 밖의 일은 시작하지 않기', '확인 안 된 조회수·수익 숫자를 지어내지 않기']
+  },
+  rei: {
+    do: ['브리핑 7단 구성(요약/간밤 마감/매크로/포트폴리오/실적발표/경제지표/오늘 확인할 포인트) 지키기', '포트폴리오 8종목을 비중 순으로 정리하기', '날짜·세션·기준 시각을 함께 적기'],
+    dont: ['확인 안 된 수치를 지어내지 않기(모르면 추정이라고 밝히기)', '미국 증시·매크로 밖의 일은 시작하지 않기', '7개 항목 중 하나라도 빠뜨리지 않기']
+  },
+  makoto: {
+    do: ['쇼츠 기획은 제목·첫 3초 훅·이미지 컷 구성·자막 2줄·업로드 문구 순서로 쓰기', '60~70대가 읽기 쉬운 짧은 문장 쓰기', '어려운 말은 쉬운 말로 바꿔 주기'],
+    dont: ['파크골프 이미지 기반 쇼츠 밖의 일은 시작하지 않기', '어려운 외래어·전문용어 쓰지 않기', '6문장을 넘겨 길게 답하지 않기']
+  },
+  minako: {
+    do: ['컨셉 한 줄 먼저 말하기', '밸런스 게임·잡학은 릴스 장면 순서로 쓰기', '일본어가 필요하면 일본어와 한국어 뜻을 함께 쓰기'],
+    dont: ['@info.nyan 릴스 제작 밖의 일은 시작하지 않기', '확인 안 된 일본 시장 수치를 지어내지 않기', '6문장을 넘겨 길게 답하지 않기']
+  }
+};
+ALL.forEach(id => { CHARS[id].do = DEFAULT_RULES[id].do.slice(); CHARS[id].dont = DEFAULT_RULES[id].dont.slice(); });
+const CHARS_DEFAULT = JSON.parse(JSON.stringify(CHARS));   // 인사관리 "기본값 되돌리기"용 원본
+const ROLE_FIELDS = ['role', 'desc', 'system', 'do', 'dont', 'quick'];
+const COMMON_RULE = '[공통 동작 규칙] 지시가 오면 바로 실행하지 말고, 먼저 (1) 이 지시가 내 R&R 범위 안인지, (2) 필요한 정보가 다 있는지 확인한다. 범위 밖이거나 정보가 부족하면 실행하지 말고, 한 줄로 무엇을 확인해야 하는지 대표님께 되묻는다. 확인된 뒤에는 실행 전 1줄 요약으로 "이렇게 하겠다"고 말하고 시작한다.';
+
 /* ---------------------------------------------------------------- 상태 */
-let state = { settings: { apiKey: '', model: 'gemini-3.5-flash-lite', apiSurface: '', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null };
+let state = { settings: { apiKey: '', model: 'gemini-3.5-flash-lite', apiSurface: '', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null, roles: {} };
 function loadState() {
   try {
     const raw = localStorage.getItem(LSKEY);
@@ -1223,7 +1297,7 @@ async function sendChat() {
   try {
     if (modeOn()) {
       const history = msgs.slice(-10).map(m => ({ role: m.role, text: m.text }));
-      out = await gemini(CHARS[id].system, history);
+      out = await gemini(sysFor(id), history);
     } else {
       await sleep(420 + Math.random() * 520);
       out = demoReply(id, text);
@@ -1429,7 +1503,7 @@ async function runMeeting() {
     try {
       if (modeOn()) {
         const prompt = `회의 안건: ${agenda}\n\n앞선 파트 의견:\n${prior.length ? prior.join('\n') : '(아직 없음)'}\n\n너는 '${c.name}'(${c.role})다. 네 파트 관점에서만 3~5문장으로 답하고, 마지막에 실행 1가지를 제안해.`;
-        text = await gemini(c.system, [{ role: 'user', text: prompt }]);
+        text = await gemini(sysFor(id, true), [{ role: 'user', text: prompt }]);
       } else {
         await sleep(650 + Math.random() * 600);
         text = (DEMO_MEET[id] || demoReply.bind(null, id))(agenda);
@@ -1575,6 +1649,7 @@ async function syncLuna(manual) {
     const data = await res.json();
     state.syncCache = { fetchedAt: now(), data: data };
     saveState();
+    applyRemoteRoles(data.roles);
     renderSync();
     if (manual) {
       const n = (Array.isArray(data.dispatches) ? data.dispatches.length : 0);
@@ -1739,6 +1814,158 @@ function guardPin() {
   else hideLock();
 }
 
+/* ---------------------------------------------------------------- 인사관리 (R&R 편집) */
+const toLines = (t) => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+// 기본값 + 대표님이 고친 값(state.roles)을 CHARS에 합쳐요
+function applyRoles() {
+  ALL.forEach(id => {
+    const def = CHARS_DEFAULT[id], ov = (state.roles && state.roles[id]) || {};
+    ROLE_FIELDS.forEach(f => {
+      const v = ov[f];
+      const ok = Array.isArray(def[f]) ? Array.isArray(v) : (typeof v === 'string' && v.trim());
+      CHARS[id][f] = ok ? (Array.isArray(v) ? v.slice() : v) : (Array.isArray(def[f]) ? def[f].slice() : def[f]);
+    });
+  });
+}
+
+// Gemini에 보낼 최종 지시문: 공통 규칙 + 업무 지시문 + 해야/하지 말아야 할 일
+function sysFor(id, meeting) {
+  const c = CHARS[id];
+  let s = COMMON_RULE;
+  if (meeting) s += ' (단, 회의 안건에 대한 의견 요청은 되묻지 말고 가진 정보로 네 파트 관점의 의견을 낸다.)';
+  s += '\n\n' + c.system;
+  if (c.do && c.do.length) s += '\n\n[해야 할 일]\n' + c.do.map(x => '- ' + x).join('\n');
+  if (c.dont && c.dont.length) s += '\n\n[하지 말아야 할 일]\n' + c.dont.map(x => '- ' + x).join('\n');
+  return s;
+}
+
+function fillRoleForm(id) {
+  const c = CHARS[id];
+  $('#rlRole').value = c.role;
+  $('#rlDesc').value = c.desc;
+  $('#rlSystem').value = c.system;
+  $('#rlDo').value = (c.do || []).join('\n');
+  $('#rlDont').value = (c.dont || []).join('\n');
+  $('#rlQuick').value = (c.quick || []).join('\n');
+  $('#rlPortrait').innerHTML = avatarIMG(id);
+  const edited = !!(state.roles && state.roles[id]);
+  $('#rlStatus').textContent = edited ? '✏️ 기본값에서 고친 내용이 있어요' : '기본값 그대로예요';
+}
+function openRoles(id) {
+  const sel = $('#rlChar');
+  if (!sel.options.length) ALL.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = CHARS[k].title + ' · ' + CHARS[k].role; sel.appendChild(o); });
+  sel.value = id || sel.value || 'luna';
+  fillRoleForm(sel.value);
+  $('#roleSheet').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function afterRolesChanged(id) {
+  applyRoles();
+  renderParts(); renderStatus();
+  const sel = $('#rlChar');
+  Array.from(sel.options).forEach(o => { o.textContent = CHARS[o.value].title + ' · ' + CHARS[o.value].role; });
+  if (curChat === id) {
+    $('#chatRole').textContent = CHARS[id].role;
+    const q = $('#chatQuick'); q.innerHTML = '';
+    (CHARS[id].quick || []).forEach(txt => {
+      const b = document.createElement('button');
+      b.textContent = txt;
+      b.onclick = () => { $('#chatText').value = txt; sendChat(); };
+      q.appendChild(b);
+    });
+  }
+}
+function saveRoleForm() {
+  const id = $('#rlChar').value, def = CHARS_DEFAULT[id];
+  const v = {
+    role: $('#rlRole').value.trim() || def.role,
+    desc: $('#rlDesc').value.trim() || def.desc,
+    system: $('#rlSystem').value.trim(),
+    do: toLines($('#rlDo').value),
+    dont: toLines($('#rlDont').value),
+    quick: toLines($('#rlQuick').value).slice(0, 5)
+  };
+  if (!v.system) { v.system = def.system; toast('업무 지시문이 비어 있어 기본값을 유지했어요'); }
+  if (!v.quick.length) v.quick = def.quick.slice();
+  // 마스의 브리핑 양식·8종목이 실수로 지워지지 않게 한 번 더 확인
+  if (id === 'rei' && !(/GOOGL/.test(v.system) && /URA/.test(v.system) && /브리핑/.test(v.system))) {
+    if (!confirm('마스 지시문에서 포트폴리오 8종목·브리핑 양식이 빠진 것 같아요.\n그래도 저장할까요?\n(취소 후 "기본값으로 되돌리기"로 복구할 수 있어요)')) return;
+  }
+  const o = {};
+  ROLE_FIELDS.forEach(f => { if (JSON.stringify(v[f]) !== JSON.stringify(def[f])) o[f] = v[f]; });
+  if (Object.keys(o).length) state.roles[id] = o; else delete state.roles[id];
+  saveState();
+  afterRolesChanged(id);
+  fillRoleForm(id);
+  addLog('roles', CHARS[id].name + ' R&R 저장');
+  toast('✅ ' + CHARS[id].name + ' R&R을 저장했어요 · 바로 적용돼요');
+  pushRolesQuiet();
+}
+function resetRoleForm() {
+  const id = $('#rlChar').value;
+  if (!confirm(CHARS[id].name + '의 R&R을 기본값으로 되돌릴까요?')) return;
+  delete state.roles[id];
+  saveState();
+  afterRolesChanged(id);
+  fillRoleForm(id);
+  addLog('roles', CHARS[id].name + ' R&R 기본값 복원');
+  toast('↩️ ' + CHARS[id].name + ' 기본값으로 되돌렸어요');
+  pushRolesQuiet();
+}
+
+// data/office-sync.json 의 roles 에만 쓰고, inbox / dispatches 는 그대로 둬요
+async function pushRoles() {
+  const token = (state.settings.ghToken || '').trim();
+  if (!token) throw new Error('NO_TOKEN');
+  const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  const g = await fetch(API_URL + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: headers });
+  let doc = { version: 1, updatedAt: '', inbox: [], dispatches: [] };
+  let sha = '';
+  if (g.ok) {
+    const j = await g.json();
+    sha = j.sha || '';
+    try { if (j.content) doc = JSON.parse(b64dec(j.content)); } catch (e) { throw new Error('office-sync.json을 읽지 못해서 덮어쓰지 않았어요'); }
+  } else if (g.status !== 404) {
+    if (g.status === 401) throw new Error('토큰이 올바르지 않아요 (401)');
+    if (g.status === 403) throw new Error('토큰 권한을 확인해 주세요 (403)');
+    throw new Error('GitHub ' + g.status);
+  }
+  doc.roles = state.roles || {};
+  doc.updatedAt = new Date().toISOString();
+  const body = { message: 'web: 직원 R&R 저장', content: b64enc(JSON.stringify(doc, null, 2) + '\n'), branch: GH.branch };
+  if (sha) body.sha = sha;
+  const put = await fetch(API_URL, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+  if (!put.ok) {
+    if (put.status === 409) throw new Error('방금 다른 곳에서 바뀌었어요. 다시 저장해 주세요');
+    throw new Error('GitHub ' + put.status);
+  }
+}
+async function pushRolesQuiet() {
+  const st = $('#rlStatus');
+  if (!(state.settings.ghToken || '').trim()) { if (st) st.textContent += ' · 이 기기에만 저장됨(GitHub 토큰 없음)'; return; }
+  try {
+    if (st) st.textContent += ' · GitHub 저장 중…';
+    await pushRoles();
+    if (st) st.textContent = st.textContent.replace(' · GitHub 저장 중…', ' · GitHub에도 저장됨 ✅');
+  } catch (e) {
+    if (st) st.textContent = st.textContent.replace(' · GitHub 저장 중…', ' · GitHub 저장 실패: ' + (e.message || '네트워크'));
+  }
+}
+// office-sync.json 의 roles 를 받아와요(이 기기에서 직접 고친 값이 있으면 그쪽이 우선)
+function applyRemoteRoles(remote) {
+  if (!remote || typeof remote !== 'object') return;
+  let changed = false;
+  ALL.forEach(id => {
+    if (remote[id] && typeof remote[id] === 'object' && !(state.roles && state.roles[id])) {
+      const o = {};
+      ROLE_FIELDS.forEach(f => { if (remote[id][f] !== undefined) o[f] = remote[id][f]; });
+      if (Object.keys(o).length) { state.roles[id] = o; changed = true; }
+    }
+  });
+  if (changed) { saveState(); applyRoles(); renderParts(); renderStatus(); }
+}
+
 /* ---------------------------------------------------------------- 설정 */
 function openApi() {
   $('#apiKey').value = state.settings.apiKey || '';
@@ -1892,6 +2119,10 @@ function paintMotion() {
 function bind() {
   $$('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   $('#btnKey').onclick = openApi;
+  $('#btnRoles').onclick = () => openRoles();
+  $('#rlChar').onchange = e => fillRoleForm(e.target.value);
+  $('#rlSave').onclick = saveRoleForm;
+  $('#rlReset').onclick = resetRoleForm;
   const dk = $('#demoKeyBtn');
   if (dk) dk.onclick = openApi;
   $('#chipMotion').onclick = () => { state.settings.motion = !(state.settings.motion !== false); saveState(); paintMotion(); };
@@ -2077,6 +2308,8 @@ document.addEventListener('visibilitychange', () => {
 /* ---------------------------------------------------------------- 시작 */
 function boot() {
   loadState();
+  if (!state.roles || typeof state.roles !== 'object') state.roles = {};
+  applyRoles();
   guardPin();
   paintPortraits();
   renderParts();
