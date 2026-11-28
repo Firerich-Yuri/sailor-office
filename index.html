@@ -243,6 +243,72 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .turn .th span{font-size:10px;color:var(--muted);font-weight:700}
 .turn p{margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap}
 
+/* ---------- 루나 정기체크(피클 동기화) ---------- */
+.sync-card{background:linear-gradient(180deg,#FFFDF6,#FCF4E3)}
+.sync-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sync-head b{font-size:13.5px;letter-spacing:-.3px}
+.sync-meta{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.4}
+.dsub{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--brown);margin:11px 0 0}
+.dsub span{font-weight:700;color:var(--muted);font-size:10px}
+.dsp{border:2px solid var(--line);border-radius:14px;background:var(--paper);padding:10px 10px 9px;margin-top:8px;
+  box-shadow:0 2px 0 rgba(109,76,61,.07)}
+.dsp.done{border-color:#CFE6D4;background:#FBFFFC}
+.dsp .dh{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dsp .dt{font-size:12.5px;font-weight:800;margin-top:6px;line-height:1.4;letter-spacing:-.2px;word-break:break-word}
+.dsp .dnote{font-size:11.5px;color:#7A6552;margin-top:5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.dsp .dres{font-size:11px;color:#4F6653;margin-top:6px;padding:6px 8px;border-radius:9px;background:#F2F9F3;
+  border:1.3px dashed #C4DFC9;line-height:1.5;word-break:break-word}
+.dsp .dres b{color:#2F6B3D;font-weight:800;margin-right:3px}
+.pbadge{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:2px 7px;
+  border-radius:999px;border:1.4px solid;white-space:nowrap}
+.pb-luna{background:#F1EBFF;border-color:#CFBEF2;color:#5B3E9B}
+.pb-mercury{background:#E9F1FF;border-color:#BBD4F4;color:#2C5F9E}
+.pb-mars{background:#FFF0E6;border-color:#F2C6AC;color:#A2562A}
+.pb-jupiter{background:#EAF7EC;border-color:#BFE0C6;color:#2F6B3D}
+.pb-venus{background:#FFF0F1;border-color:#F3C3C6;color:#A94A4A}
+.st{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:2px 7px;
+  border-radius:999px;border:1.4px solid var(--line2);background:#FFFDF6;color:var(--muted)}
+.st.s-done{background:#F0F8F1;border-color:#BEE0C5;color:#3E7A4B}
+.st.s-run{background:#FFF7E4;border-color:#EBD39A;color:#8A6A3A}
+.st.s-bad{background:#FDECEC;border-color:#EFC4C4;color:#A44A4A}
+.dsp .dtime{font-size:9.5px;color:#A08972;font-weight:700}
+.dempty{font-size:11px;color:var(--muted);padding:8px 2px 2px;line-height:1.55}
+.pin-send{display:flex;align-items:center;gap:9px;width:100%;text-align:left;margin-top:9px;padding:9px 11px;
+  border-radius:13px;background:#FFF8E8;border:2px dashed #DCC49A;color:#6B5540;transition:background .16s,border-color .16s}
+.pin-send .ps-ic{font-size:16px;line-height:1;flex:0 0 auto}
+.pin-send .ps-tx{flex:1;min-width:0}
+.pin-send .ps-tx b{display:block;font-size:12px;font-weight:800;letter-spacing:-.2px}
+.pin-send .ps-tx small{display:block;font-size:10px;color:var(--muted);font-weight:700;line-height:1.35}
+.pin-send .ps-sw{width:34px;height:20px;flex:0 0 34px;border-radius:999px;background:#E3D3BC;position:relative;transition:background .18s}
+.pin-send .ps-sw:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+  background:#FFFDF6;box-shadow:0 1px 2px rgba(109,76,61,.35);transition:left .18s}
+.pin-send[aria-pressed="true"]{background:#F3EEFF;border-style:solid;border-color:#C3B2ED;color:#4C3A78}
+.pin-send[aria-pressed="true"] .ps-sw{background:#7C5CD6}
+.pin-send[aria-pressed="true"] .ps-sw:after{left:16px}
+.opt{font-weight:700;color:var(--muted);font-size:10px}
+.lbl-link{color:#8A5B3B;text-decoration:underline}
+
+/* ---------- 화면 잠금 PIN ---------- */
+.sheet.lock{z-index:90;align-items:center;justify-content:center;padding:20px;background:
+  radial-gradient(circle at 50% 18%,#FFF8E6,#F2E4C8 58%,#E8D5B4)}
+.lockbox{width:100%;max-width:328px;text-align:center;background:rgba(255,253,246,.96);border:2px solid #E3CFAB;
+  border-radius:22px;padding:20px 18px 14px;box-shadow:0 16px 40px rgba(90,60,40,.22)}
+.lockcat{font-size:42px;line-height:1;margin-bottom:6px;animation:bob 2.8s ease-in-out infinite;display:block}
+.lockbox b{display:block;font-size:15.5px;letter-spacing:-.3px}
+.lockbox p{margin:4px 0 13px;font-size:11.5px;color:var(--muted);font-weight:700}
+.pindots{display:flex;justify-content:center;gap:11px;margin-bottom:15px}
+.pindots i{width:14px;height:14px;border-radius:50%;background:#F1E4CC;border:2px solid #DCC49A;transition:all .15s}
+.pindots i.on{background:#7C5CD6;border-color:#5B3E9B;transform:scale(1.1)}
+.pindots.bad i{background:#F3B9AE;border-color:#D98C7E}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button{height:50px;border-radius:14px;background:#FFFDF6;border:2px solid var(--line2);font-size:19px;
+  font-weight:800;color:#5B4632;box-shadow:0 2px 0 rgba(109,76,61,.16)}
+.keypad button:active{transform:translateY(2px);box-shadow:none}
+.keypad .k-del{font-size:16px;color:var(--brown)}
+.keypad .k-blank{display:block}
+.lockmsg{min-height:16px;font-size:11px;font-weight:800;color:#B4574F;margin-top:9px}
+@media (max-width:390px){.keypad button{height:46px}}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#3B2B26;color:#FFF7E6;font-size:12px;font-weight:700;
   padding:9px 14px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:all .2s;box-shadow:0 6px 18px rgba(0,0,0,.28);max-width:88vw;text-align:center}
@@ -370,7 +436,20 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
             <option value="여유">🌿 여유</option>
           </select>
         </div>
+        <button class="pin-send" id="taskSendLuna" aria-pressed="false" style="margin-top:9px">
+          <span class="ps-ic">🌙</span>
+          <span class="ps-tx"><b>피클(루나)에게 보내기</b><small>5분마다 루나가 확인해 파트에 배분해요</small></span>
+          <span class="ps-sw" aria-hidden="true"></span>
+        </button>
+        <div class="note" id="lunaHint" style="display:none;line-height:1.55">🌙 피클 앱 채팅으로 직접 말씀하시거나, 🔑 API 설정에서 GitHub 토큰을 넣으면 웹에서도 바로 루나에게 보낼 수 있어요.</div>
         <button class="btn full" id="taskAdd" style="margin-top:9px">＋ 작업 추가</button>
+      </div>
+      <div class="card sync-card">
+        <div class="sync-head">
+          <div><b>🌙 루나의 업무 배분 현황</b><div class="sync-meta" id="syncMetaWork">루나 정기체크 · 불러오는 중…</div></div>
+          <button class="btn sm gold" id="syncBtnWork">🔄 피클 동기화</button>
+        </div>
+        <div id="syncWork"></div>
       </div>
       <div class="filters" id="taskFilters">
         <button class="on" data-f="all">전체</button>
@@ -385,6 +464,13 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       <div class="card">
         <div class="h-row"><h2>📊 비서현황</h2><span class="pill" id="statusMode">🧪 데모</span></div>
         <p class="tiny muted" style="margin:6px 0 10px">5개 파트의 상태와 최근 대화, 활동 로그를 한눈에 봅니다.</p>
+      </div>
+      <div class="card sync-card">
+        <div class="sync-head">
+          <div><b>🌙 루나의 업무 배분 현황</b><div class="sync-meta" id="syncMetaStatus">루나 정기체크 · 불러오는 중…</div></div>
+          <button class="btn sm gold" id="syncBtnStatus">🔄 피클 동기화</button>
+        </div>
+        <div id="syncStatus"></div>
       </div>
       <div class="sec-title">👥 파트 상태</div>
       <div id="statusList"></div>
@@ -409,13 +495,19 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   <div class="dialog mid">
     <div class="dhead">
       <div class="portrait lg" id="apiPortrait"></div>
-      <div class="who"><b id="apiTitle">🔑 Gemini API 설정</b><span>키는 이 기기 브라우저에만 저장돼요</span></div>
+      <div class="who"><b id="apiTitle">🔑 API 설정</b><span>키·토큰·PIN은 이 기기 브라우저에만 저장돼요</span></div>
       <button class="x" data-close="apiSheet">✕</button>
     </div>
     <div class="chat-body" style="gap:2px;background:var(--cream)">
       <label class="lbl">Google AI Studio API 키</label>
       <input type="password" id="apiKey" placeholder="AIza... 로 시작하는 키" autocomplete="off" spellcheck="false">
       <div class="note">🔒 외부 서버로 보내지 않고, 구글 API 호출에만 써요.</div>
+
+      <label class="lbl">GitHub 동기화 토큰 <span class="opt">피클 정기체크용 · 선택</span></label>
+      <input type="password" id="ghToken" placeholder="github_pat_... (비워도 괜찮아요)" autocomplete="off" spellcheck="false">
+      <div class="note" style="display:block;line-height:1.55">🔗 <a class="lbl-link" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Fine-grained 토큰 만들기</a> → <b>sailor-office</b> 저장소만 선택 → <b>Contents: Read and write</b> 권한만 주세요.</div>
+      <div class="note">🔒 토큰은 이 기기 localStorage에만 저장되고, GitHub API 호출에만 써요.</div>
+
       <label class="lbl">모델</label>
       <select id="apiModel">
         <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 무료 크레딧)</option>
@@ -424,6 +516,10 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
         <option value="__custom">직접 입력…</option>
       </select>
       <input type="text" id="apiModelCustom" placeholder="예: gemini-2.5-pro" style="display:none;margin-top:8px">
+
+      <label class="lbl">화면 잠금 PIN <span class="opt">선택 · 숫자 4자리</span></label>
+      <input type="password" id="pinCode" inputmode="numeric" maxlength="4" placeholder="비워두면 잠금 없음" autocomplete="off" spellcheck="false">
+      <div class="note" style="display:block;line-height:1.55">🐈‍⬛ 4자리를 넣으면 앱을 열 때마다 루나가 지키는 귀여운 잠금 화면이 떠요. 기기 저장용이라 중요한 비밀번호로는 쓰지 마세요.</div>
       <div class="row2" style="margin-top:12px">
         <button class="btn ghost" id="apiTest">연결 테스트</button>
         <button class="btn" id="apiSave">저장</button>
@@ -451,6 +547,23 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       </div>
       <div class="note" id="chatNote">🧪 데모 모드 · API 키를 넣으면 진짜 답변이 와요</div>
     </div>
+  </div>
+</div>
+
+<!-- ============ 화면 잠금 (PIN) ============ -->
+<div class="sheet lock" id="lockSheet" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lockbox">
+    <span class="lockcat">🐈‍⬛</span>
+    <b id="lockTitle">루나가 문을 지키고 있어요</b>
+    <p>대표님, 4자리 PIN을 눌러 주세요</p>
+    <div class="pindots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="keypad" id="pinPad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="k-del" data-k="del" aria-label="지우기">⌫</button><button data-k="0">0</button><span class="k-blank" aria-hidden="true"></span>
+    </div>
+    <div class="lockmsg" id="lockMsg" aria-live="polite"></div>
   </div>
 </div>
 
@@ -530,7 +643,7 @@ const ORDER = ['luna', 'ami', 'rei', 'makoto', 'minako'];
 const ALL = ['yuri', ...ORDER];
 
 /* ---------------------------------------------------------------- 상태 */
-let state = { settings: { apiKey: '', model: 'gemini-2.5-flash', motion: true }, chats: {}, tasks: [], memos: [], log: [] };
+let state = { settings: { apiKey: '', model: 'gemini-2.5-flash', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null };
 function loadState() {
   try {
     const raw = localStorage.getItem(LSKEY);
@@ -903,7 +1016,7 @@ function renderLog() {
   state.log.slice(0, 14).forEach(l => {
     const li = document.createElement('li');
     const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(l.ts);
-    const b = document.createElement('b'); b.textContent = ({ chat: '대화', task: '작업', memo: '메모', meet: '회의', api: '설정' })[l.type] || '기록';
+    const b = document.createElement('b'); b.textContent = ({ chat: '대화', task: '작업', memo: '메모', meet: '회의', api: '설정', sync: '피클', lock: '잠금' })[l.type] || '기록';
     const s = document.createElement('span'); s.textContent = l.text;
     li.appendChild(t); li.appendChild(b); li.appendChild(s);
     box.appendChild(li);
@@ -1032,9 +1145,285 @@ async function runMeeting() {
 }
 function escapeHTML(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+/* ---------------------------------------------------------------- 피클 정기체크 (루나 동기화) */
+const GH = { owner: 'Firerich-Yuri', repo: 'sailor-office', branch: 'main', path: 'data/office-sync.json' };
+const RAW_URL = 'https://raw.githubusercontent.com/' + GH.owner + '/' + GH.repo + '/' + GH.branch + '/' + GH.path;
+const API_URL = 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + GH.path;
+const PART_STYLE = {
+  luna:    { label: '루나',   em: '🐈‍⬛', cls: 'pb-luna' },
+  mercury: { label: '머큐리', em: '📝', cls: 'pb-mercury' },
+  mars:    { label: '마스',   em: '💰', cls: 'pb-mars' },
+  jupiter: { label: '주피터', em: '🌱', cls: 'pb-jupiter' },
+  venus:   { label: '비너스', em: '🇯🇵', cls: 'pb-venus' }
+};
+const PART_ALIAS = {
+  luna: 'luna', '루나': 'luna',
+  mercury: 'mercury', '머큐리': 'mercury', ami: 'mercury',
+  mars: 'mars', '마스': 'mars', rei: 'mars',
+  jupiter: 'jupiter', '주피터': 'jupiter', makoto: 'jupiter',
+  venus: 'venus', '비너스': 'venus', minako: 'venus'
+};
+const ST_STYLE = {
+  pending:  { em: '⏳', label: '대기',      cls: '' },
+  queued:   { em: '⏳', label: '대기',      cls: '' },
+  working:  { em: '🔄', label: '진행 중',   cls: 's-run' },
+  running:  { em: '🔄', label: '진행 중',   cls: 's-run' },
+  in_progress: { em: '🔄', label: '진행 중', cls: 's-run' },
+  done:     { em: '✅', label: '완료',      cls: 's-done' },
+  processed: { em: '✅', label: '처리 완료', cls: 's-done' },
+  error:    { em: '⚠️', label: '확인 필요', cls: 's-bad' }
+};
+function partStyle(v) {
+  const key = PART_ALIAS[String(v || '').trim().toLowerCase()] || PART_ALIAS[String(v || '').trim()];
+  return (key && PART_STYLE[key]) || { label: String(v || '루나'), em: '🌙', cls: 'pb-luna' };
+}
+function statusStyle(v) {
+  return ST_STYLE[String(v || 'pending').trim().toLowerCase()] || { em: '•', label: String(v || '대기'), cls: '' };
+}
+function fmtISO(iso) {
+  if (!iso) return '';
+  const t = Date.parse(iso);
+  if (isNaN(t)) return '';
+  return fmt(t);
+}
+function syncSnap() { return state.syncCache && state.syncCache.data ? state.syncCache : null; }
+
+function syncCards(list, kind) {
+  return (list || []).map(function (it) {
+    const p = partStyle(it.assignee || it.dept || (kind === 'inbox' ? 'luna' : ''));
+    const st = statusStyle(it.status);
+    const when = fmtISO(it.updatedAt || it.createdAt);
+    const note = (it.lunaNote || '').trim();
+    const result = (it.result || '').trim();
+    const open = String(it.status || '').trim().toLowerCase();
+    const cls = 'dsp' + (open === 'done' || open === 'processed' ? ' done' : '');
+    return '<div class="' + cls + '">' +
+      '<div class="dh"><span class="pbadge ' + p.cls + '">' + p.em + ' ' + escapeHTML(p.label) + '</span>' +
+      '<span class="st ' + st.cls + '">' + st.em + ' ' + escapeHTML(st.label) + '</span>' +
+      (when ? '<span class="dtime">' + escapeHTML(when) + '</span>' : '') + '</div>' +
+      '<div class="dt">' + escapeHTML(it.title || '(제목 없음)') + '</div>' +
+      (note ? '<div class="dnote">💬 ' + escapeHTML(note) + '</div>' : '') +
+      (result ? '<div class="dres"><b>결과</b>' + escapeHTML(result) + '</div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+function syncBodyHTML() {
+  const snap = syncSnap();
+  if (!snap) {
+    return '<div class="dempty">아직 루나 현황을 불러오지 못했어요. 아래 <b>🔄 피클 동기화</b>를 한 번 눌러 주세요.<br>인터넷이 없어도 앱의 다른 기능은 그대로 써요.</div>';
+  }
+  const d = snap.data || {};
+  const dispatches = Array.isArray(d.dispatches) ? d.dispatches.slice() : [];
+  const inbox = Array.isArray(d.inbox) ? d.inbox.slice() : [];
+  dispatches.sort(function (a, b) { return (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0); });
+  let html = '<div class="dsub">📌 루나가 배분한 일 <span>' + dispatches.length + '건</span></div>';
+  html += dispatches.length ? syncCards(dispatches, 'dispatch')
+    : '<div class="dempty">아직 배분된 일이 없어요. 작업실에서 <b>🌙 피클(루나)에게 보내기</b>를 켜고 추가해 보세요.</div>';
+  html += '<div class="dsub">📨 웹에서 보낸 할 일 <span>' + inbox.length + '건</span></div>';
+  html += inbox.length ? syncCards(inbox, 'inbox')
+    : '<div class="dempty">웹에서 보낸 할 일이 아직 없어요.</div>';
+  return html;
+}
+
+function renderSync() {
+  const snap = syncSnap();
+  const html = syncBodyHTML();
+  ['#syncWork', '#syncStatus'].forEach(function (sel) {
+    const box = $(sel);
+    if (box) box.innerHTML = html;
+  });
+  let meta;
+  if (snap) {
+    const docAt = fmtISO((snap.data || {}).updatedAt);
+    meta = '루나 정기체크 · 마지막 확인 ' + fmt(snap.fetchedAt) + (docAt ? ' · 문서 갱신 ' + docAt : '');
+  } else {
+    meta = '루나 정기체크 · 아직 동기화 전';
+  }
+  const mw = $('#syncMetaWork'); if (mw) mw.textContent = meta;
+  const ms = $('#syncMetaStatus'); if (ms) ms.textContent = meta;
+}
+
+let syncing = false;
+function setSyncBusy(on) {
+  ['#syncBtnWork', '#syncBtnStatus'].forEach(function (sel) {
+    const b = $(sel);
+    if (!b) return;
+    b.disabled = on;
+    b.textContent = on ? '⏳ 불러오는 중…' : '🔄 피클 동기화';
+  });
+}
+async function syncLuna(manual) {
+  if (syncing) return;
+  syncing = true;
+  setSyncBusy(true);
+  try {
+    const res = await fetch(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    state.syncCache = { fetchedAt: now(), data: data };
+    saveState();
+    renderSync();
+    if (manual) {
+      const n = (Array.isArray(data.dispatches) ? data.dispatches.length : 0);
+      addLog('sync', '피클 동기화 · 배분 ' + n + '건');
+      toast('🌙 루나 현황을 새로 불러왔어요');
+    }
+  } catch (e) {
+    renderSync();
+    if (manual) toast('동기화 실패 · ' + (e.message || '네트워크') + ' (마지막으로 받은 내용을 보여드려요)');
+  } finally {
+    syncing = false;
+    setSyncBusy(false);
+  }
+}
+
+function b64enc(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function pushToLuna(title, dept, pri) {
+  const token = (state.settings.ghToken || '').trim();
+  if (!token) throw new Error('NO_TOKEN');
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+  const g = await fetch(API_URL + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: headers, cache: 'no-store' });
+  let doc = { version: 1, updatedAt: '', inbox: [], dispatches: [] };
+  let sha = '';
+  if (g.ok) {
+    const j = await g.json();
+    sha = j.sha || '';
+    try { if (j.content) doc = JSON.parse(b64dec(j.content)); } catch (e) { doc = { version: 1, updatedAt: '', inbox: [], dispatches: [] }; }
+  } else if (g.status !== 404) {
+    if (g.status === 401) throw new Error('토큰이 올바르지 않아요 (401)');
+    if (g.status === 403) throw new Error('토큰 권한을 확인해 주세요 (403 · Contents: Read and write)');
+    throw new Error('GitHub ' + g.status);
+  }
+  if (!Array.isArray(doc.inbox)) doc.inbox = [];
+  if (!Array.isArray(doc.dispatches)) doc.dispatches = [];
+  if (!doc.version) doc.version = 1;
+  const item = {
+    id: 'web-' + uid(),
+    title: title,
+    dept: dept,
+    pri: pri,
+    assignee: 'luna',
+    status: 'pending',
+    source: 'web',
+    createdAt: new Date().toISOString()
+  };
+  doc.inbox.unshift(item);
+  doc.updatedAt = new Date().toISOString();
+  const body = {
+    message: 'web: 루나에게 보낼 할 일 추가 — ' + title.slice(0, 40),
+    content: b64enc(JSON.stringify(doc, null, 2) + '\n'),
+    branch: GH.branch
+  };
+  if (sha) body.sha = sha;
+  const put = await fetch(API_URL, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+  if (!put.ok) {
+    if (put.status === 401) throw new Error('토큰이 올바르지 않아요 (401)');
+    if (put.status === 403) throw new Error('토큰 권한이 부족해요 (403)');
+    if (put.status === 409) throw new Error('방금 다른 곳에서 바뀌었어요. 다시 시도해 주세요');
+    throw new Error('GitHub ' + put.status);
+  }
+  return item;
+}
+
+function sendLunaOn() {
+  const b = $('#taskSendLuna');
+  return !!(b && b.getAttribute('aria-pressed') === 'true');
+}
+function updateLunaHint() {
+  const hint = $('#lunaHint');
+  const b = $('#taskSendLuna');
+  if (!hint || !b) return;
+  const on = b.getAttribute('aria-pressed') === 'true';
+  const hasToken = !!(state.settings.ghToken || '').trim();
+  hint.style.display = (on && !hasToken) ? 'block' : 'none';
+  b.title = hasToken ? 'GitHub 토큰으로 바로 루나 인박스에 커밋해요' : '먼저 🔑 API 설정에서 GitHub 토큰을 넣어 주세요';
+}
+function paintSendLuna() {
+  const b = $('#taskSendLuna');
+  if (!b) return;
+  b.setAttribute('aria-pressed', state.settings.sendLuna ? 'true' : 'false');
+  updateLunaHint();
+}
+
+/* ---------------------------------------------------------------- 화면 잠금 (PIN) */
+let pinBuf = '';
+function pinIsSet() { return /^\d{4}$/.test((state.settings.pinCode || '').trim()); }
+function paintPinDots(bad) {
+  const dots = $$('#pinDots i');
+  dots.forEach(function (el, i) { el.classList.toggle('on', i < pinBuf.length); });
+  const box = $('#pinDots');
+  if (box) box.classList.toggle('bad', !!bad);
+}
+function showLock() {
+  pinBuf = '';
+  paintPinDots(false);
+  const msg = $('#lockMsg'); if (msg) msg.textContent = '';
+  const sheet = $('#lockSheet');
+  if (sheet) sheet.classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function hideLock() {
+  const sheet = $('#lockSheet');
+  if (sheet) sheet.classList.remove('on');
+  if (!$$('.sheet.on').length) document.body.style.overflow = '';
+  pinBuf = '';
+  paintPinDots(false);
+}
+function pinPress(k) {
+  const msg = $('#lockMsg');
+  if (k === 'del') {
+    pinBuf = pinBuf.slice(0, -1);
+    paintPinDots(false);
+    if (msg) msg.textContent = '';
+    return;
+  }
+  if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
+  pinBuf += k;
+  paintPinDots(false);
+  if (msg) msg.textContent = '';
+  if (pinBuf.length === 4) {
+    const tryPin = pinBuf;
+    setTimeout(function () {
+      if (tryPin === (state.settings.pinCode || '').trim()) {
+        hideLock();
+        addLog('lock', 'PIN 잠금 해제');
+        toast('어서 오세요, 대표님 🌙');
+      } else {
+        paintPinDots(true);
+        if (msg) msg.textContent = '앗, PIN이 달라요. 다시 눌러 주세요';
+        pinBuf = '';
+        setTimeout(function () { paintPinDots(false); }, 320);
+      }
+    }, 130);
+  }
+}
+function guardPin() {
+  if (pinIsSet()) showLock();
+  else hideLock();
+}
+
 /* ---------------------------------------------------------------- 설정 */
 function openApi() {
   $('#apiKey').value = state.settings.apiKey || '';
+  $('#ghToken').value = state.settings.ghToken || '';
+  $('#pinCode').value = state.settings.pinCode || '';
   const m = state.settings.model || 'gemini-2.5-flash';
   const known = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
   if (known.includes(m)) { $('#apiModel').value = m; $('#apiModelCustom').style.display = 'none'; }
@@ -1048,10 +1437,18 @@ function currentModel() {
   return v === '__custom' ? ($('#apiModelCustom').value.trim() || 'gemini-2.5-flash') : v;
 }
 function saveApi() {
+  const pinRaw = $('#pinCode').value.trim();
+  if (pinRaw && !/^\d{4}$/.test(pinRaw)) {
+    toast('PIN은 숫자 4자리로 넣어 주세요');
+    $('#pinCode').focus();
+    return;
+  }
   state.settings.apiKey = $('#apiKey').value.trim();
   state.settings.model = currentModel();
+  state.settings.ghToken = $('#ghToken').value.trim();
+  state.settings.pinCode = pinRaw;
   saveState();
-  paintMode(); renderParts(); renderStatus();
+  paintMode(); renderParts(); renderStatus(); updateLunaHint();
   addLog('api', state.settings.apiKey ? 'API 키 저장 · ' + state.settings.model : '데모 모드로 전환');
   toast(state.settings.apiKey ? '키를 저장했어요 · 이제 진짜로 답해요' : '데모 모드로 돌아갔어요');
   closeSheet('apiSheet');
@@ -1111,8 +1508,18 @@ function bind() {
       else if (bd.dataset.char) openChat(bd.dataset.char);
     }
   });
-  $$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) closeSheet(s.id); }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const open = $$('.sheet.on'); if (open.length) closeSheet(open[open.length - 1].id); } });
+  $$('.sheet').forEach(s => s.addEventListener('click', e => {
+    if (s.id === 'lockSheet') return;      // 잠금 화면은 바깥을 눌러도 닫히지 않아요
+    if (e.target === s) closeSheet(s.id);
+  }));
+  document.addEventListener('keydown', e => {
+    if ($('#lockSheet').classList.contains('on')) {
+      if (/^[0-9]$/.test(e.key)) pinPress(e.key);
+      else if (e.key === 'Backspace') { e.preventDefault(); pinPress('del'); }
+      return;
+    }
+    if (e.key === 'Escape') { const open = $$('.sheet.on'); if (open.length) closeSheet(open[open.length - 1].id); }
+  });
 
   $('#chatSend').onclick = sendChat;
   $('#chatText').addEventListener('keydown', e => {
@@ -1139,12 +1546,52 @@ function bind() {
   $('#meetClear').onclick = () => { $('#meetInput').value = ''; $('#meetLog').innerHTML = ''; };
   $$('#meetQuick button').forEach(b => b.onclick = () => { $('#meetInput').value = b.dataset.q; });
 
-  $('#taskAdd').onclick = () => {
+  $('#taskAdd').onclick = async () => {
     const t = $('#taskTitle').value.trim();
     if (!t) { toast('할 일을 적어 주세요'); return; }
-    addTask(t, $('#taskDept').value, $('#taskPri').value);
+    const dept = $('#taskDept').value;
+    const pri = $('#taskPri').value;
+    addTask(t, dept, pri);
     $('#taskTitle').value = '';
+    if (!sendLunaOn()) return;
+    if (!(state.settings.ghToken || '').trim()) {
+      updateLunaHint();
+      toast('🌙 피클 앱 채팅으로 직접 말씀해 주세요');
+      return;
+    }
+    const btn = $('#taskAdd');
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '🌙 루나에게 보내는 중…';
+    try {
+      await pushToLuna(t, dept, pri);
+      toast('🌙 루나에게 보냈어요 · 5분 안에 배분돼요');
+      addLog('sync', '피클 전송 · ' + t.slice(0, 26));
+      setTimeout(function () { syncLuna(false); }, 1500);
+    } catch (e) {
+      toast('전송 실패 · ' + (e.message || '네트워크'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
   };
+
+  const sendBtn = $('#taskSendLuna');
+  if (sendBtn) sendBtn.onclick = () => {
+    state.settings.sendLuna = !state.settings.sendLuna;
+    saveState();
+    paintSendLuna();
+    if (state.settings.sendLuna && !(state.settings.ghToken || '').trim()) {
+      toast('🔑 토큰을 넣으면 웹에서도 루나에게 바로 보낼 수 있어요');
+    }
+  };
+  ['#syncBtnWork', '#syncBtnStatus'].forEach(sel => {
+    const b = $(sel);
+    if (b) b.onclick = () => syncLuna(true);
+  });
+  $$('#pinPad button').forEach(b => {
+    b.onclick = () => pinPress(b.dataset.k);
+  });
   $('#taskTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('#taskAdd').click(); });
   $$('#taskFilters button').forEach(b => b.onclick = () => {
     taskFilter = b.dataset.f;
@@ -1166,6 +1613,7 @@ function bind() {
 /* ---------------------------------------------------------------- 시작 */
 function boot() {
   loadState();
+  guardPin();
   paintPortraits();
   renderParts();
   renderTasks();
@@ -1175,6 +1623,9 @@ function boot() {
   paintMotion();
   paintMode();
   bind();
+  paintSendLuna();
+  renderSync();
+  syncLuna(false);
   // 움직임 ON/OFF 첫 상태 저장
   saveState();
 }
