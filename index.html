@@ -191,6 +191,17 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,116,20,.45)}
 .send[disabled]{opacity:.5}
 .note{font-size:10.5px;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:6px}
+#apiTestResult{display:none;margin-top:10px;border:1.6px solid var(--line2);border-radius:12px;background:#FFFDF6;padding:9px 10px;font-size:11px;line-height:1.55;color:var(--ink);word-break:break-word;white-space:normal;user-select:text;-webkit-user-select:text}
+#apiTestResult.on{display:block}
+#apiTestResult.ok{border-color:#A9D6B2;background:#EFF9F0}
+#apiTestResult.err{border-color:#E2B3A8;background:#FDF1EE}
+#apiTestResult.wait{border-color:var(--line2);background:#FFF8E8}
+#apiTestResult.idle{border-style:dashed;background:transparent}
+#apiTestResult b{display:block;font-size:11.5px;margin-bottom:2px}
+#apiTestResult .tsub{color:var(--muted);font-size:10.5px;margin-top:5px}
+#apiTestResult .tline{margin-top:3px;font-size:10.5px;color:#5C4A3E}
+#apiTestResult .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px}
+#apiTestCopy{margin-top:8px;width:100%;display:none}
 
 /* ---------- forms ---------- */
 label.lbl{display:block;font-size:11px;font-weight:800;color:var(--brown);margin:10px 0 5px}
@@ -613,9 +624,11 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 
       <label class="lbl">모델</label>
       <select id="apiModel">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 무료 크레딧)</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (가볍고 빠름)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash (안정판)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (추천 · 2.5 대체 모델)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (최신 플래시)</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (저가)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (기존 프로젝트 전용)</option>
         <option value="__custom">직접 입력…</option>
       </select>
       <input type="text" id="apiModelCustom" placeholder="예: gemini-2.5-pro" style="display:none;margin-top:8px">
@@ -627,6 +640,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
         <button class="btn ghost" id="apiTest">연결 테스트</button>
         <button class="btn" id="apiSave">저장</button>
       </div>
+      <div id="apiTestResult" role="status" aria-live="polite"></div>
+      <button class="btn ghost sm" id="apiTestCopy">📋 결과 복사</button>
       <button class="btn ghost full" id="apiClear" style="margin-top:8px">키 삭제 (데모 모드로)</button>
       <p class="tiny muted" style="margin:12px 0 0;line-height:1.6">키가 없어도 데모 모드로 모든 화면을 써 볼 수 있어요. 키를 넣으면 각 캐릭터가 진짜 Gemini로 답합니다.</p>
     </div>
@@ -746,7 +761,7 @@ const ORDER = ['luna', 'ami', 'rei', 'makoto', 'minako'];
 const ALL = ['yuri', ...ORDER];
 
 /* ---------------------------------------------------------------- 상태 */
-let state = { settings: { apiKey: '', model: 'gemini-2.5-flash', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null };
+let state = { settings: { apiKey: '', model: 'gemini-3.5-flash-lite', apiSurface: '', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null };
 function loadState() {
   try {
     const raw = localStorage.getItem(LSKEY);
@@ -807,41 +822,213 @@ function paintMode() {
   led.innerHTML = on ? '<span class="led"></span>가동 중' : '<span class="led"></span>가동 중';
 }
 
-/* ---------------------------------------------------------------- Gemini */
+/* ---------------------------------------------------------------- Gemini
+   · AQ.A... (신형) / AIza... (구형) 키 모두 x-goog-api-key 헤더로 호출
+   · Google AI Studio ↔ Vertex AI Express 자동 판별 (401/403/404 시 다른 표면도 시도)
+   · 404(모델 없음)면 실제 모델 목록을 조회해 flash 계열로 자동 전환
+*/
+const GEMINI_BASE = {
+  studio: 'https://generativelanguage.googleapis.com/v1beta',
+  vertex: 'https://aiplatform.googleapis.com/v1beta1/publishers/google'
+};
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const TEST_SYSTEM = '너는 연결 테스트 도우미야. 한 문장으로만 답해.';
+const TEST_MSGS = [{ role: 'user', text: '연결 확인. "연결됐어요"라고만 답해.' }];
+let lastApiRoute = null;     // 마지막 성공 경로 { surface, model }
+let modelChoices = null;     // 이번 세션에서 확인한 사용 가능 모델 목록
+
+function apiSurfaceLabel(s) { return s === 'vertex' ? 'Vertex Express' : 'AI Studio'; }
+function apiOrder() {
+  const first = (state.settings && state.settings.apiSurface) === 'vertex' ? 'vertex' : 'studio';
+  return first === 'vertex' ? ['vertex', 'studio'] : ['studio', 'vertex'];
+}
+function apiHeaders(key) { return { 'Content-Type': 'application/json', 'x-goog-api-key': key }; }
+
+function buildApiBody(system, msgs, surface, plain) {
+  const body = {
+    contents: msgs.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.text }]
+    }))
+  };
+  if (system) body[surface === 'vertex' ? 'systemInstruction' : 'system_instruction'] = { parts: [{ text: system }] };
+  const gc = { maxOutputTokens: 900 };
+  if (!plain) { gc.temperature = 0.9; gc.topP = 0.95; }   // Gemini 3.x는 무시하거나 400 → 400이면 빼고 재시도
+  body.generationConfig = gc;
+  return body;
+}
+
+function readGeminiText(data) {
+  const cand = data && data.candidates && data.candidates[0];
+  const text = (((cand && cand.content && cand.content.parts) || [])
+    .map(p => (p && p.text) || '').join('')).trim();
+  const fr = cand && cand.finishReason;
+  const block = (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
+  return { text, block, fr };
+}
+
+async function postGenerate(surface, model, key, system, msgs, plain) {
+  const base = surface === 'vertex' ? GEMINI_BASE.vertex : GEMINI_BASE.studio;
+  const url = `${base}/models/${encodeURIComponent(model)}:generateContent`;
+  let res = null, raw = '';
+  try {
+    res = await fetch(url, { method: 'POST', headers: apiHeaders(key), body: JSON.stringify(buildApiBody(system, msgs, surface, plain)) });
+  } catch (e) {
+    return { ok: false, surface, model, status: 0, message: '네트워크 연결 실패: ' + ((e && e.message) || 'fetch error'), network: true };
+  }
+  try { raw = await res.text(); } catch (e) { raw = ''; }
+  let data = null;
+  try { data = JSON.parse(raw); } catch (e) {}
+  const errObj = (data && data.error) || {};
+  const reason = errObj.status || '';
+  const message = String(errObj.message || reason || raw || ('HTTP ' + res.status)).replace(/\s+/g, ' ').trim().slice(0, 400);
+  if (!res.ok) return { ok: false, surface, model, status: res.status, reason, message, raw: raw.slice(0, 600) };
+  const parsed = readGeminiText(data);
+  if (parsed.text) return { ok: true, surface, model, status: res.status, text: parsed.text, finishReason: parsed.fr };
+  return {
+    ok: false, surface, model, status: res.status, reason: parsed.block || parsed.fr || 'EMPTY',
+    message: parsed.block ? `응답이 차단됐어요 (blockReason: ${parsed.block})` : '빈 응답이에요 (candidates 없음)'
+  };
+}
+
+function worthOtherSurface(r) {
+  if (!r || r.network) return false;
+  if (r.status === 429) return false;
+  if (r.status === 400 && /api[_ ]?key[_ ]?(invalid|not valid|expired|api key)/i.test(r.message + ' ' + (r.reason || ''))) return false;
+  return true;
+}
+
+// 한 모델을 두 표면(AI Studio → Vertex Express 또는 그 반대)으로 시도
+async function callApi(key, model, system, msgs) {
+  const attempts = [];
+  let last = null;
+  for (const surface of apiOrder()) {
+    let r = await postGenerate(surface, model, key, system, msgs, false);
+    attempts.push(r);
+    // Gemini 3.x에서 샘플링 파라미터를 거부하면 파라미터 없이 한 번 더
+    if (!r.ok && r.status === 400 && /temperature|top_?p\b|top_?k|sampling/i.test(r.message + ' ' + (r.reason || ''))) {
+      r = await postGenerate(surface, model, key, system, msgs, true);
+      attempts.push(r);
+    }
+    if (r.ok) {
+      lastApiRoute = { surface: r.surface, model: r.model };
+      if (state.settings.apiSurface !== r.surface) { state.settings.apiSurface = r.surface; saveState(); }
+      return { ok: true, text: r.text, route: lastApiRoute, attempts };
+    }
+    last = r;
+    if (!worthOtherSurface(r)) break;
+  }
+  const retryableModel = attempts.some(a => a.status === 404 || /not found|not supported for generateContent|is not supported/i.test(a.message || ''));
+  return { ok: false, last, attempts, retryableModel };
+}
+
+// 사용 가능한 generateContent 모델 목록 (AI Studio → Vertex 순)
+async function listModels(key) {
+  if (modelChoices) return modelChoices;
+  for (const surface of ['studio', 'vertex']) {
+    const base = surface === 'vertex' ? GEMINI_BASE.vertex : GEMINI_BASE.studio;
+    try {
+      const res = await fetch(`${base}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key } });
+      if (!res.ok) continue;
+      const data = await res.json().catch(() => null);
+      const list = (data && (data.models || data.publisherModels)) || [];
+      const names = list.filter(m => {
+        const meths = m.supportedGenerationMethods || m.supportedActions || [];
+        return !meths.length || meths.indexOf('generateContent') >= 0;
+      }).map(m => String(m.name || '')
+        .replace(/^publishers\/google\/models\//, '')
+        .replace(/^models\//, '')).filter(Boolean);
+      if (names.length) { modelChoices = names; return names; }
+    } catch (e) { /* 다음 표면 시도 */ }
+  }
+  return [];
+}
+
+// 채팅용 flash 모델 순위: ① 추천 목록 ② 세대 높은 순(정식 우선) ③ lite 우선(무료 한도 절약)
+function rankModels(names, avoid) {
+  const preferred = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+  const usable = names.filter(n => /flash/i.test(n) && !/(image|tts|live|transcribe|audio|native|embedding|omni|nano)/i.test(n));
+  const score = n => {
+    const m = n.match(/gemini-(\d+)(?:\.(\d+))?/);
+    return [m ? Number(m[1]) : 0, m && m[2] ? Number(m[2]) : 0];
+  };
+  const pool = usable.length ? usable : names;
+  return pool
+    .filter(n => n !== avoid)
+    .sort((a, b) => {
+      const pa = preferred.indexOf(a), pb = preferred.indexOf(b);
+      if (pa !== pb) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+      const sa = score(a), sb = score(b);
+      if (sa[0] !== sb[0]) return sb[0] - sa[0];
+      if (sa[1] !== sb[1]) return sb[1] - sa[1];
+      const pa2 = /preview|exp/i.test(a) ? 1 : 0, pb2 = /preview|exp/i.test(b) ? 1 : 0;
+      if (pa2 !== pb2) return pa2 - pb2;
+      const la = /lite/i.test(a) ? 0 : 1, lb = /lite/i.test(b) ? 0 : 1;
+      return la - lb;
+    });
+}
+
+// 자동 선택된 모델을 입력칸·설정에 반영
+function adoptModel(model) {
+  try {
+    state.settings.model = model;
+    saveState();
+    const sel = $('#apiModel'), custom = $('#apiModelCustom');
+    const known = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+    if (custom) custom.value = model;
+    if (sel) {
+      if (known.indexOf(model) >= 0) { sel.value = model; if (custom) custom.style.display = 'none'; }
+      else { sel.value = '__custom'; if (custom) custom.style.display = 'block'; }
+    }
+    if (typeof paintMode === 'function') paintMode();
+    addLog('api', '모델 자동 선택: ' + model);
+    if (typeof toast === 'function') toast('모델을 못 찾아서 ' + model + '로 자동 전환했어요');
+  } catch (e) { /* UI가 없어도 요청은 계속 */ }
+}
+
+function apiError(r, model) {
+  const attempts = (r && r.attempts) || [];
+  const last = (r && r.last) || attempts[attempts.length - 1] || {};
+  const tried = attempts.map(a => `${apiSurfaceLabel(a.surface)} ${a.status || '연결실패'}`).join(' · ');
+  let msg;
+  if (last.status === 0) msg = last.message || '네트워크 연결을 확인해 주세요';
+  else if (last.status === 400) msg = /api[_ ]?key/i.test(last.message || '') ? 'API 키가 올바르지 않아요 (400 API_KEY_INVALID)' : (last.message || '요청 형식이 맞지 않아요 (400)');
+  else if (last.status === 401) msg = '키 인증이 거부됐어요 (401 ' + (last.reason || 'UNAUTHENTICATED') + ')';
+  else if (last.status === 403) msg = '이 키로는 이 모델을 쓸 수 없어요 (403 ' + (last.reason || 'PERMISSION_DENIED') + ')';
+  else if (last.status === 404) msg = '모델명을 찾을 수 없어요 (' + model + ', 404)';
+  else if (last.status === 429) msg = '요청 한도를 넘었어요. 잠시 뒤 다시 시도해 주세요 (429)';
+  else msg = last.message || ('HTTP ' + (last.status || '?'));
+  const extra = (last.message && msg.indexOf(last.message) < 0) ? ' — ' + String(last.message).slice(0, 150) : '';
+  const err = new Error(msg + extra + (tried ? ' [' + tried + ']' : ''));
+  err.api = r;
+  return err;
+}
+
+async function requestModel(key, model, system, msgs) {
+  let r = await callApi(key, model, system, msgs);
+  if (!r.ok && r.retryableModel) {
+    const names = await listModels(key);
+    const alts = rankModels(names, model).slice(0, 3);
+    const attempts = r.attempts.slice();
+    for (const m of alts) {
+      const r2 = await callApi(key, m, system, msgs);
+      attempts.push(...r2.attempts);
+      r = { ...r2, attempts: attempts.slice() };
+      if (r2.ok) { adoptModel(m); return r; }
+    }
+    r.retryableModel = true;
+  }
+  return r;
+}
+
 async function gemini(system, msgs, override) {
   const s = state.settings;
   const key = (override && override.key) || (s.apiKey || '').trim();
-  const model = (override && override.model) || s.model || 'gemini-2.5-flash';
+  const model = (override && override.model) || s.model || DEFAULT_MODEL;
   if (!key) throw new Error('NO_KEY');
-  const body = {
-    system_instruction: { parts: [{ text: system }] },
-    contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })),
-    generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 900 }
-  };
-  let res;
-  try {
-    // AQ.A... (신형) / AIza... (구형) 모두 x-goog-api-key 헤더로 전달
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
-  } catch (e) {
-    throw new Error('네트워크 연결을 확인해 주세요');
-  }
-  let data = null;
-  try { data = await res.json(); } catch (e) {}
-  if (!res.ok) {
-    const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
-    const modelHint = ' (새 AI Studio 프로젝트라면 모델을 gemini-2.5-flash-lite로 바꿔 보세요)';
-    if (res.status === 400 && /API key/i.test(msg)) throw new Error('API 키가 올바르지 않아요');
-    if (res.status === 401) throw new Error('API 키를 확인해 주세요 (401)' + modelHint);
-    if (res.status === 403) throw new Error('이 키로는 이 모델을 쓸 수 없어요' + modelHint);
-    if (res.status === 404) throw new Error('모델명을 찾을 수 없어요 (' + model + ')' + modelHint);
-    if (res.status === 429) throw new Error('요청 한도를 넘었어요. 잠시 뒤 다시 시도해 주세요');
-    throw new Error(msg);
-  }
-  const cand = data && data.candidates && data.candidates[0];
-  const text = ((cand && cand.content && cand.content.parts) || []).map(p => p.text || '').join('').trim();
-  if (!text) throw new Error('빈 응답이에요 (안전 필터에 걸렸을 수 있어요)');
-  return text;
+  const r = await requestModel(key, model, system, msgs);
+  if (!r.ok) throw apiError(r, model);
+  return r.text;
 }
 
 /* ---------------------------------------------------------------- 데모 응답 */
@@ -1534,10 +1721,16 @@ function openApi() {
   $('#ghToken').value = state.settings.ghToken || '';
   $('#pinCode').value = state.settings.pinCode || '';
   const m = state.settings.model || 'gemini-2.5-flash';
-  const known = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  const known = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
   if (known.includes(m)) { $('#apiModel').value = m; $('#apiModelCustom').style.display = 'none'; }
   else { $('#apiModel').value = '__custom'; $('#apiModelCustom').style.display = 'block'; $('#apiModelCustom').value = m; }
   $('#apiPortrait').innerHTML = avatarIMG('luna');
+  const box = $('#apiTestResult');
+  if (box && !box.dataset.state) {
+    box.className = 'on idle';
+    box.innerHTML = '<div class="tsub">연결 테스트를 누르면 성공·실패 결과가 여기에 남아요.</div>'
+      + (state.settings.apiSurface ? '<div class="tsub">저장된 경로: <b style="display:inline">' + apiSurfaceLabel(state.settings.apiSurface) + '</b></div>' : '');
+  }
   $('#apiSheet').classList.add('on');
   document.body.style.overflow = 'hidden';
 }
@@ -1552,7 +1745,12 @@ function saveApi() {
     $('#pinCode').focus();
     return;
   }
-  state.settings.apiKey = $('#apiKey').value.trim();
+  const nextKey = $('#apiKey').value.trim();
+  if (nextKey !== (state.settings.apiKey || '').trim()) {
+    state.settings.apiSurface = '';   // 키가 바뀌면 AI Studio/Vertex 자동 판별을 다시
+    modelChoices = null;
+  }
+  state.settings.apiKey = nextKey;
   state.settings.model = currentModel();
   state.settings.ghToken = $('#ghToken').value.trim();
   state.settings.pinCode = pinRaw;
@@ -1562,18 +1760,85 @@ function saveApi() {
   toast(state.settings.apiKey ? '키를 저장했어요 · 이제 진짜로 답해요' : '데모 모드로 돌아갔어요');
   closeSheet('apiSheet');
 }
+function showTestResult(kind, html) {
+  const box = $('#apiTestResult');
+  if (!box) return;
+  box.dataset.state = 'result';
+  box.className = 'on ' + (kind || '');
+  box.innerHTML = html;
+  const btn = $('#apiTestCopy');
+  if (btn) btn.style.display = 'block';
+}
+function attemptLine(a) {
+  const code = a.status ? 'HTTP ' + a.status : '연결 실패';
+  const reason = (a.reason && a.reason !== a.message) ? ' · ' + a.reason : '';
+  const tail = a.ok ? ' — 응답 확인' : ' — ' + String(a.message || '').slice(0, 220);
+  return `<div class="tline">• ${escapeHTML(apiSurfaceLabel(a.surface))} · <span class="mono">${escapeHTML(a.model || '')}</span> · ${escapeHTML(code + reason)}${escapeHTML(tail)}</div>`;
+}
+
 async function testApi() {
-  const key = $('#apiKey').value.trim();
-  if (!key) { toast('키를 먼저 입력해 주세요'); return; }
   const btn = $('#apiTest');
-  btn.disabled = true; btn.textContent = '확인 중…';
-  try {
-    const out = await gemini('너는 연결 테스트 도우미야. 한 문장으로만 답해.', [{ role: 'user', text: '연결 확인. "연결됐어요"라고만 답해.' }], { key, model: currentModel() });
-    toast('✅ 연결 성공: ' + out.slice(0, 30));
-  } catch (e) {
-    toast('❌ ' + e.message);
+  const key = $('#apiKey').value.trim();
+  if (!key) {
+    showTestResult('err', '<b>키를 먼저 입력해 주세요</b><div class="tsub">AQ.A…(신형) 또는 AIza…(구형) 키를 위 칸에 붙여넣어 주세요.</div>');
+    $('#apiKey').focus();
+    return;
   }
-  btn.disabled = false; btn.textContent = '연결 테스트';
+  const asked = currentModel();
+  const savedBtnText = btn.textContent;
+  btn.disabled = true; btn.textContent = '확인 중…';
+  modelChoices = null;
+  showTestResult('wait', `<b>확인 중…</b><div class="tsub">${escapeHTML(asked)} · AI Studio → Vertex Express 순서로 실제 호출해 보고 있어요.</div>`);
+  try {
+    let attempts = [];
+    let chosen = null;
+    let listed = [];
+
+    let r = await callApi(key, asked, TEST_SYSTEM, TEST_MSGS);
+    attempts = r.attempts.slice();
+    if (r.ok) chosen = r.route;
+
+    if (!chosen) {
+      // 404/400/403이면 실제 사용 가능한 모델 목록으로 flash 계열 자동 재시도
+      const keyBad = attempts.some(a => a.status === 400 && /api[_ ]?key/i.test((a.message || '') + ' ' + (a.reason || '')));
+      if (!keyBad) listed = await listModels(key);
+      const alts = rankModels(listed, asked).slice(0, 3);
+      if (alts.length) {
+        showTestResult('wait', `<b>모델을 다시 찾는 중…</b><div class="tsub">사용 가능한 모델 ${listed.length}개를 확인했어요. flash 계열로 자동 재시도합니다.</div>`);
+        for (const m of alts) {
+          const r2 = await callApi(key, m, TEST_SYSTEM, TEST_MSGS);
+          attempts = attempts.concat(r2.attempts);
+          if (r2.ok) { chosen = r2.route; break; }
+        }
+      }
+    }
+
+    if (chosen) {
+      const auto = asked !== chosen.model;
+      if (auto) adoptModel(chosen.model);
+      else { state.settings.model = chosen.model; saveState(); }
+      showTestResult('ok',
+        `<b>✅ 연결 성공${auto ? '! (자동 선택된 모델: ' + escapeHTML(chosen.model) + ')' : ' (' + escapeHTML(chosen.model) + ')'}</b>`
+        + `<div class="tsub">${escapeHTML(apiSurfaceLabel(chosen.surface))} · <span class="mono">${escapeHTML(chosen.model)}</span></div>`
+        + (auto ? `<div class="tsub">요청한 <span class="mono">${escapeHTML(asked)}</span>는 이 키에서 쓸 수 없어 모델을 자동으로 바꿨어요. <b style="display:inline">저장</b>을 누르면 이 모델로 계속 써요.</div>` : '')
+        + '<div class="tsub">시도한 경로</div>' + attempts.map(attemptLine).join('')
+        + (listed.length ? `<div class="tsub">사용 가능: ${escapeHTML(listed.slice(0, 5).join(', '))}${listed.length > 5 ? ' …' : ''}</div>` : ''));
+    } else {
+      const failed = attempts.filter(a => !a.ok);
+      const head = failed[failed.length - 1] || {};
+      showTestResult('err',
+        `<b>❌ 연결 실패${head.status ? ' · HTTP ' + head.status : ''}</b>`
+        + `<div class="tsub">${escapeHTML(String(head.message || '응답을 받지 못했어요').slice(0, 300))}</div>`
+        + '<div class="tsub">시도한 경로</div>' + attempts.map(attemptLine).join('')
+        + (listed.length
+          ? `<div class="tsub">이 키로 쓸 수 있는 모델 ${listed.length}개: ${escapeHTML(listed.slice(0, 5).join(', '))}${listed.length > 5 ? ' …' : ''}</div>`
+          : `<div class="tsub">모델 목록도 못 가져왔어요. 키가 Google AI Studio(aistudio.google.com/apikey) 또는 Vertex AI Express에서 발급된 것인지 확인해 주세요.</div>`)
+        + '<div class="tsub">같은 내용을 📋 결과 복사로 보내 주시면 바로 맞춰 볼게요.</div>');
+    }
+  } catch (e) {
+    showTestResult('err', '<b>❌ 연결 테스트 오류</b><div class="tsub">' + escapeHTML(String((e && e.message) || e).slice(0, 300)) + '</div>');
+  }
+  btn.disabled = false; btn.textContent = savedBtnText || '연결 테스트';
 }
 
 /* ---------------------------------------------------------------- 기타 UI */
@@ -1642,8 +1907,18 @@ function bind() {
 
   $('#apiSave').onclick = saveApi;
   $('#apiTest').onclick = testApi;
+  const copyBtn = $('#apiTestCopy');
+  if (copyBtn) copyBtn.onclick = async () => {
+    const box = $('#apiTestResult');
+    const text = (box ? box.innerText : '').trim();
+    if (!text) { toast('복사할 결과가 없어요'); return; }
+    try { await navigator.clipboard.writeText(text); toast('결과를 복사했어요'); }
+    catch (e) { toast('복사가 막혀 있어요. 길게 눌러 선택해 주세요'); }
+  };
   $('#apiClear').onclick = () => {
     state.settings.apiKey = '';
+    state.settings.apiSurface = '';
+    modelChoices = null;
     $('#apiKey').value = '';
     saveState(); paintMode(); renderParts(); renderStatus();
     toast('키를 삭제했어요 · 데모 모드');
