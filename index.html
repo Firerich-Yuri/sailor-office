@@ -162,6 +162,11 @@ h2{margin:0;font-size:17px;letter-spacing:-.5px}
 .inrow{display:flex;gap:8px;align-items:flex-end}
 textarea{width:100%;resize:none;border:2px solid var(--line2);border-radius:12px;padding:9px 10px;font-size:13px;background:#FFFDF6;max-height:120px;min-height:42px;outline:none}
 #taskTitle{min-height:220px;max-height:none;resize:vertical;line-height:1.55}
+#chatText{min-height:80px;max-height:132px;line-height:1.5}
+.srcbox{margin-top:8px;padding:7px 9px;border-radius:10px;background:#F6F1E4;border:1.5px solid var(--line2);font-size:10.5px;line-height:1.55;color:var(--brown)}
+.srcbox b{font-weight:800}
+.srcbox a{color:#8A5B3B;text-decoration:underline;word-break:break-all}
+.srcbox.warn{background:#FFF1EC;border-color:#E9B6A6;color:#8A3B22}
 textarea:focus,input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(242,201,76,.22)}
 .send{flex:0 0 auto;height:42px;padding:0 14px;border-radius:12px;background:linear-gradient(180deg,#F5CE63,#E9B93B);border:2px solid #B98D22;color:#4E3A08;font-weight:900;font-size:13px;box-shadow:0 3px 0 rgba(160,116,20,.45)}
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,116,20,.45)}
@@ -613,6 +618,13 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       </select>
       <input type="text" id="apiModelCustom" placeholder="예: gemini-2.5-pro" style="display:none;margin-top:8px">
 
+      <label class="lbl">최신 검색 사용 <span class="opt">Google 검색 · 마스는 항상 켜짐</span></label>
+      <select id="apiSearch">
+        <option value="on">켜기 (추천)</option>
+        <option value="off">끄기</option>
+      </select>
+      <div class="note" style="display:block;line-height:1.55">🔎 켜면 답변에 검색 시각·검색어·출처를 함께 보여줘요. 검색이 안 되면 숫자를 지어내지 않고 그렇다고 알려요.</div>
+
       <label class="lbl">화면 잠금 PIN <span class="opt">선택 · 숫자 4자리</span></label>
       <input type="password" id="pinCode" inputmode="numeric" maxlength="4" placeholder="비워두면 잠금 없음" autocomplete="off" spellcheck="false">
       <div class="note" style="display:block;line-height:1.55">🐈‍⬛ 4자리를 넣으면 앱을 열 때마다 루나가 지키는 귀여운 잠금 화면이 떠요. 기기 저장용이라 중요한 비밀번호로는 쓰지 마세요.</div>
@@ -656,6 +668,9 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       <label class="lbl">하지 말아야 할 일 <span class="opt">한 줄에 하나 · 3~5개</span></label>
       <textarea id="rlDont" rows="3" style="max-height:none"></textarea>
 
+      <label class="lbl">자주 쓰는 질문 <span class="opt">한 줄에 하나 · 3개</span></label>
+      <textarea id="rlQuick" rows="3" style="max-height:none"></textarea>
+
       <div class="row2" style="margin-top:12px">
         <button class="btn ghost" id="rlReset">기본값으로 되돌리기</button>
         <button class="btn" id="rlSave">저장</button>
@@ -678,7 +693,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
     <div class="chat-input">
       <div class="quick" id="chatQuick"></div>
       <div class="inrow">
-        <textarea id="chatText" rows="1" placeholder="지시하거나 말을 걸어 보세요"></textarea>
+        <textarea id="chatText" rows="3" placeholder="지시하거나 말을 걸어 보세요"></textarea>
         <button class="send" id="chatSend">보내기</button>
       </div>
       <div class="note" id="chatNote">🧪 데모 모드 · API 키를 넣으면 진짜 답변이 와요</div>
@@ -823,11 +838,11 @@ const DEFAULT_RULES = {
 };
 ALL.forEach(id => { CHARS[id].do = DEFAULT_RULES[id].do.slice(); CHARS[id].dont = DEFAULT_RULES[id].dont.slice(); });
 const CHARS_DEFAULT = JSON.parse(JSON.stringify(CHARS));   // 인사관리 "기본값 되돌리기"용 원본
-const ROLE_FIELDS = ['role', 'desc', 'system', 'do', 'dont'];
-const COMMON_RULE = '[공통 동작 규칙] 지시가 오면 바로 실행하지 말고, 먼저 (1) 이 지시가 내 R&R 범위 안인지, (2) 필요한 정보가 다 있는지 확인한다. 범위 밖이거나 정보가 부족하면 실행하지 말고, 한 줄로 무엇을 확인해야 하는지 대표님께 되묻는다. 확인된 뒤에는 실행 전 1줄 요약으로 "이렇게 하겠다"고 말하고 시작한다.';
+const ROLE_FIELDS = ['role', 'desc', 'system', 'do', 'dont', 'quick'];
+const COMMON_RULE = '[공통 동작 규칙] 지시가 오면 속으로만 두 가지를 확인한다: (1) 내 R&R 범위 안인가, (2) 필요한 정보가 충분한가. 이 확인 과정은 절대 답변에 말하지 않는다("범위 안이며 정보가 있습니다" 같은 표현 금지, 번호 (1)(2)도 쓰지 않는다). 범위 안이고 정보가 충분하면 확인 말 없이 바로 자연스럽게 시작한다. "이렇게 하겠다", "다음과 같이 진행하겠다" 같은 예고 문장도 쓰지 않는다. 좋은 시작 예: "알겠어요, 점수 계산 실수 부분을 고쳐서 쉽게 계산하는 방법 5가지로 정리해 드릴게요." 범위 밖이거나 정보가 부족할 때만 되묻고, 그때도 번호 없이 자연스러운 문장으로 한 가지만 묻는다.';
 
 /* ---------------------------------------------------------------- 상태 */
-let state = { settings: { apiKey: '', model: 'gemini-3.5-flash-lite', apiSurface: '', motion: true, ghToken: '', pinCode: '', sendLuna: false }, chats: {}, tasks: [], memos: [], log: [], syncCache: null, roles: {} };
+let state = { settings: { apiKey: '', model: 'gemini-3.5-flash-lite', apiSurface: '', motion: true, ghToken: '', pinCode: '', sendLuna: false, search: true }, chats: {}, tasks: [], memos: [], log: [], syncCache: null, roles: {} };
 function loadState() {
   try {
     const raw = localStorage.getItem(LSKEY);
@@ -910,7 +925,7 @@ function apiOrder() {
 }
 function apiHeaders(key) { return { 'Content-Type': 'application/json', 'x-goog-api-key': key }; }
 
-function buildApiBody(system, msgs, surface, plain) {
+function buildApiBody(system, msgs, surface, plain, opts) {
   const body = {
     contents: msgs.map(m => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -918,10 +933,26 @@ function buildApiBody(system, msgs, surface, plain) {
     }))
   };
   if (system) body[surface === 'vertex' ? 'systemInstruction' : 'system_instruction'] = { parts: [{ text: system }] };
-  const gc = { maxOutputTokens: 900 };
+  const gc = { maxOutputTokens: (opts && opts.maxTokens) || 1500 };
   if (!plain) { gc.temperature = 0.9; gc.topP = 0.95; }   // Gemini 3.x는 무시하거나 400 → 400이면 빼고 재시도
   body.generationConfig = gc;
+  // 최신 검색(Google Search grounding)
+  if (opts && opts.search) body.tools = [surface === 'vertex' ? { googleSearch: {} } : { google_search: {} }];
   return body;
+}
+
+// 검색 근거(출처·검색어) 꺼내기
+function parseGrounding(cand) {
+  const gm = cand && (cand.groundingMetadata || cand.grounding_metadata);
+  const chunks = (gm && (gm.groundingChunks || gm.grounding_chunks)) || [];
+  const seen = {};
+  const sources = [];
+  chunks.forEach(c => {
+    const w = (c && c.web) || {};
+    if (w.uri && !seen[w.uri]) { seen[w.uri] = 1; sources.push({ title: w.title || '', uri: w.uri }); }
+  });
+  const queries = ((gm && (gm.webSearchQueries || gm.web_search_queries)) || []).slice();
+  return { sources, queries };
 }
 
 function readGeminiText(data) {
@@ -930,15 +961,15 @@ function readGeminiText(data) {
     .map(p => (p && p.text) || '').join('')).trim();
   const fr = cand && cand.finishReason;
   const block = (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
-  return { text, block, fr };
+  return { text, block, fr, grounding: parseGrounding(cand) };
 }
 
-async function postGenerate(surface, model, key, system, msgs, plain) {
+async function postGenerate(surface, model, key, system, msgs, plain, opts) {
   const base = surface === 'vertex' ? GEMINI_BASE.vertex : GEMINI_BASE.studio;
   const url = `${base}/models/${encodeURIComponent(model)}:generateContent`;
   let res = null, raw = '';
   try {
-    res = await fetch(url, { method: 'POST', headers: apiHeaders(key), body: JSON.stringify(buildApiBody(system, msgs, surface, plain)) });
+    res = await fetch(url, { method: 'POST', headers: apiHeaders(key), body: JSON.stringify(buildApiBody(system, msgs, surface, plain, opts)) });
   } catch (e) {
     return { ok: false, surface, model, status: 0, message: '네트워크 연결 실패: ' + ((e && e.message) || 'fetch error'), network: true };
   }
@@ -950,7 +981,7 @@ async function postGenerate(surface, model, key, system, msgs, plain) {
   const message = String(errObj.message || reason || raw || ('HTTP ' + res.status)).replace(/\s+/g, ' ').trim().slice(0, 400);
   if (!res.ok) return { ok: false, surface, model, status: res.status, reason, message, raw: raw.slice(0, 600) };
   const parsed = readGeminiText(data);
-  if (parsed.text) return { ok: true, surface, model, status: res.status, text: parsed.text, finishReason: parsed.fr };
+  if (parsed.text) return { ok: true, surface, model, status: res.status, text: parsed.text, finishReason: parsed.fr, grounding: parsed.grounding };
   return {
     ok: false, surface, model, status: res.status, reason: parsed.block || parsed.fr || 'EMPTY',
     message: parsed.block ? `응답이 차단됐어요 (blockReason: ${parsed.block})` : '빈 응답이에요 (candidates 없음)'
@@ -965,21 +996,21 @@ function worthOtherSurface(r) {
 }
 
 // 한 모델을 두 표면(AI Studio → Vertex Express 또는 그 반대)으로 시도
-async function callApi(key, model, system, msgs) {
+async function callApi(key, model, system, msgs, opts) {
   const attempts = [];
   let last = null;
   for (const surface of apiOrder()) {
-    let r = await postGenerate(surface, model, key, system, msgs, false);
+    let r = await postGenerate(surface, model, key, system, msgs, false, opts);
     attempts.push(r);
     // Gemini 3.x에서 샘플링 파라미터를 거부하면 파라미터 없이 한 번 더
     if (!r.ok && r.status === 400 && /temperature|top_?p\b|top_?k|sampling/i.test(r.message + ' ' + (r.reason || ''))) {
-      r = await postGenerate(surface, model, key, system, msgs, true);
+      r = await postGenerate(surface, model, key, system, msgs, true, opts);
       attempts.push(r);
     }
     if (r.ok) {
       lastApiRoute = { surface: r.surface, model: r.model };
       if (state.settings.apiSurface !== r.surface) { state.settings.apiSurface = r.surface; saveState(); }
-      return { ok: true, text: r.text, route: lastApiRoute, attempts };
+      return { ok: true, text: r.text, route: lastApiRoute, attempts, grounding: r.grounding };
     }
     last = r;
     if (!worthOtherSurface(r)) break;
@@ -1070,14 +1101,14 @@ function apiError(r, model) {
   return err;
 }
 
-async function requestModel(key, model, system, msgs) {
-  let r = await callApi(key, model, system, msgs);
+async function requestModel(key, model, system, msgs, opts) {
+  let r = await callApi(key, model, system, msgs, opts);
   if (!r.ok && r.retryableModel) {
     const names = await listModels(key);
     const alts = rankModels(names, model).slice(0, 3);
     const attempts = r.attempts.slice();
     for (const m of alts) {
-      const r2 = await callApi(key, m, system, msgs);
+      const r2 = await callApi(key, m, system, msgs, opts);
       attempts.push(...r2.attempts);
       r = { ...r2, attempts: attempts.slice() };
       if (r2.ok) { adoptModel(m); return r; }
@@ -1087,14 +1118,26 @@ async function requestModel(key, model, system, msgs) {
   return r;
 }
 
-async function gemini(system, msgs, override) {
+// 검색 근거·검색 여부까지 함께 돌려주는 호출 (opts: { search, maxTokens })
+async function geminiFull(system, msgs, override, opts) {
   const s = state.settings;
   const key = (override && override.key) || (s.apiKey || '').trim();
   const model = (override && override.model) || s.model || DEFAULT_MODEL;
   if (!key) throw new Error('NO_KEY');
-  const r = await requestModel(key, model, system, msgs);
+  let o = opts || {};
+  let r = await requestModel(key, model, system, msgs, o);
+  let searchOff = false;
+  // 모델이 검색 도구를 지원하지 않아 400이면, 검색 없이 한 번 더 (이 경우 "검색 안 됨"으로 표시)
+  if (!r.ok && o.search && r.last && r.last.status === 400 && /tool|search|ground/i.test(r.last.message || '')) {
+    searchOff = true;
+    o = { ...o, search: false };
+    r = await requestModel(key, model, system, msgs, o);
+  }
   if (!r.ok) throw apiError(r, model);
-  return r.text;
+  return { text: r.text, grounding: r.grounding || { sources: [], queries: [] }, searched: !!o.search, searchOff };
+}
+async function gemini(system, msgs, override, opts) {
+  return (await geminiFull(system, msgs, override, opts)).text;
 }
 
 /* ---------------------------------------------------------------- 데모 응답 */
@@ -1223,6 +1266,20 @@ function msgEl(m) {
   const p = document.createElement('div');
   p.textContent = m.text;
   el.appendChild(p);
+  if (m.meta && (m.meta.warn || (m.meta.sources && m.meta.sources.length))) {
+    const sb = document.createElement('div');
+    sb.className = 'srcbox' + (m.meta.warn ? ' warn' : '');
+    const at = new Date(m.meta.at || m.ts || Date.now());
+    let h = '🔎 <b>검색 ' + at.getFullYear() + '.' + (at.getMonth() + 1) + '.' + at.getDate() + ' '
+      + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + '</b>';
+    if (m.meta.warn) h += '<br>⚠️ ' + escapeHTML(m.meta.warn);
+    if (m.meta.queries && m.meta.queries.length) h += '<br>검색어: ' + m.meta.queries.map(escapeHTML).join(' · ');
+    if (m.meta.sources && m.meta.sources.length) {
+      h += '<br>출처: ' + m.meta.sources.map(s => '<a href="' + escapeHTML(s.uri) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(s.title || '링크') + '</a>').join(' · ');
+    }
+    sb.innerHTML = h;
+    el.appendChild(sb);
+  }
   if (m.role === 'assistant' && !m.sys && !m.isGreeting) {
     const who = (CHARS[curChat] || {}).name || '루나';
     const acts = document.createElement('div');
@@ -1276,6 +1333,7 @@ async function sendChat() {
   const text = input.value.trim();
   if (!text) return;
   input.value = '';
+  input.style.height = 'auto';
   const msgs = chatMsgs(id);
   msgs.push({ role: 'user', text, ts: now() });
   saveState();
@@ -1290,11 +1348,14 @@ async function sendChat() {
   box.appendChild(wait);
   box.scrollTop = box.scrollHeight;
 
-  let out;
+  let out, meta = null;
   try {
     if (modeOn()) {
       const history = msgs.slice(-10).map(m => ({ role: m.role, text: m.text }));
-      out = await gemini(sysFor(id), history);
+      const opts = { search: id === 'rei' || state.settings.search !== false, maxTokens: id === 'rei' ? 4000 : 1500 };
+      const res = await geminiFull(sysFor(id), history, null, opts);
+      const v = vetAnswer(id, res);
+      out = v.text; meta = v.meta;
     } else {
       await sleep(420 + Math.random() * 520);
       out = demoReply(id, text);
@@ -1305,6 +1366,7 @@ async function sendChat() {
 
   wait.remove();
   const msg = { role: 'assistant', text: out, ts: now() };
+  if (meta) msg.meta = meta;
   msgs.push(msg);
   saveState();
   renderChat();
@@ -1826,14 +1888,94 @@ function applyRoles() {
   });
 }
 
+// 오늘 날짜(한국 시간)와 "이 날짜 이후 자료만 쓴다"의 기준일(직전 평일 = 가장 최근 미국장 마감일)
+function todayInfo() {
+  const parts = {};
+  new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long' })
+    .formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+  const y = +parts.year, m = +parts.month, d = +parts.day;
+  const todayUTC = Date.UTC(y, m - 1, d);
+  let mn = todayUTC;
+  do { mn -= 864e5; } while ([0, 6].indexOf(new Date(mn).getUTCDay()) >= 0);
+  const md = new Date(mn);
+  const pad = n => String(n).padStart(2, '0');
+  return {
+    y, m, d, todayUTC, minUTC: mn,
+    label: y + '년 ' + m + '월 ' + d + '일 ' + parts.weekday,
+    minLabel: md.getUTCFullYear() + '년 ' + (md.getUTCMonth() + 1) + '월 ' + md.getUTCDate() + '일',
+    minISO: md.getUTCFullYear() + '-' + pad(md.getUTCMonth() + 1) + '-' + pad(md.getUTCDate()),
+    todayISO: y + '-' + pad(m) + '-' + pad(d)
+  };
+}
+
+// 마스 답변 날짜 검사: 통과하면 '', 탈락하면 사유 문자열
+const MARKET_WORDS = /S&P|S&amp;P|나스닥|다우|러셀|VIX|10년물|종가|등락률/;
+function marketDataProblem(text, res, t) {
+  const hasNums = MARKET_WORDS.test(text);
+  if (/찾지 못했어요/.test(text) && !hasNums) return '';           // 스스로 "최신 자료 없음"이라고 답한 경우는 그대로 보여줘요
+  if (!hasNums) return '';                                          // 시세 숫자가 없는 일반 답변
+  if (!res.searched) return '검색이 꺼져 있거나 이 모델에서 지원되지 않아요';
+  if (!res.grounding.sources.length) return '검색 출처가 없어요';
+  const tag = text.match(/\[자료기준일:\s*([^\]]+)\]/);
+  if (!tag) return '자료 기준일 표시가 없어요';
+  const val = tag[1].trim();
+  if (/없음/.test(val)) return '날짜가 맞는 자료가 없다고 답했어요';
+  const m = val.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '자료 기준일 형식이 이상해요(' + val + ')';
+  const du = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  if (du < t.minUTC) return '자료 기준일 ' + m[0] + '이(가) ' + t.minISO + ' 이전이에요';
+  if (du > t.todayUTC) return '자료 기준일 ' + m[0] + '이(가) 아직 오지 않은 날짜예요';
+  const past = text.match(/20(?:1\d|2[0-5])\s*년\s*\d{1,2}\s*월/);   // 예: 2024년 11월
+  if (past) return '지난 연도 날짜가 섞여 있어요(' + past[0] + ')';
+  const lines = text.split('\n').filter(l => /간밤 마감|종가/.test(l));
+  for (const l of lines) {
+    const re = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
+    let mm;
+    while ((mm = re.exec(l))) {
+      if (Date.UTC(t.y, +mm[1] - 1, +mm[2]) > t.todayUTC) return '마감 데이터에 아직 오지 않은 날짜(' + mm[0] + ')가 있어요';
+    }
+  }
+  return '';
+}
+
+// 답변 + 검색 정보를 화면에 쓸 형태로 정리 (날짜 검사에 걸리면 숫자 답변은 버려요)
+function vetAnswer(id, res) {
+  const t = todayInfo();
+  const meta = { at: now(), searched: !!res.searched, sources: res.grounding.sources.slice(0, 8), queries: res.grounding.queries.slice(0, 4), warn: '' };
+  let text = res.text;
+  if (id === 'rei') {
+    const bad = marketDataProblem(text, res, t);
+    if (bad) {
+      meta.warn = '날짜 검사에서 탈락해 답변을 버렸어요 — ' + bad;
+      text = '최신 자료를 찾지 못했어요. 확인되지 않은 숫자는 쓰지 않을게요. (기준: ' + t.minLabel + ' 이후 자료)\n잠시 뒤 다시 시도하거나 직접 확인해 주세요.';
+    }
+    text = text.replace(/\n?\[자료기준일:[^\]]*\]\s*$/, '').trim();
+  } else if (res.searched && !meta.sources.length) {
+    meta.warn = '검색이 안 돼서 숫자를 확인 못 했어요. 직접 확인해 주세요';
+  }
+  if (res.searchOff) meta.warn = '이 모델은 검색을 지원하지 않아 검색 없이 답했어요. 숫자는 직접 확인해 주세요';
+  return { text, meta };
+}
+
 // Gemini에 보낼 최종 지시문: 공통 규칙 + 업무 지시문 + 해야/하지 말아야 할 일
 function sysFor(id, meeting) {
   const c = CHARS[id];
   let s = COMMON_RULE;
   if (meeting) s += ' (단, 회의 안건에 대한 의견 요청은 되묻지 말고 가진 정보로 네 파트 관점의 의견을 낸다.)';
+  s += '\n\n[오늘 날짜] 오늘은 ' + todayInfo().label + '이다. 아직 오지 않은 날짜의 일은 이미 일어난 것처럼 말하지 않는다.';
   s += '\n\n' + c.system;
   if (c.do && c.do.length) s += '\n\n[해야 할 일]\n' + c.do.map(x => '- ' + x).join('\n');
   if (c.dont && c.dont.length) s += '\n\n[하지 말아야 할 일]\n' + c.dont.map(x => '- ' + x).join('\n');
+  if (id === 'rei') {
+    const t = todayInfo();
+    s += '\n\n[날짜 검증 규칙 — 반드시 지킬 것]\n'
+      + '- 오늘은 ' + t.label + '이고, 아직 오지 않은 날짜의 마감 데이터는 만들지 말 것.\n'
+      + '- 지수·종가·등락률·금리·FOMC 일정 같은 숫자는 Google 검색으로 확인한 값만 쓰고, 학습된 기억(2024년·2025년 자료)으로 채우지 말 것.\n'
+      + '- 출처 날짜가 ' + t.minLabel + ' 이후가 아닌 자료의 숫자는 쓰지 말 것. 날짜가 안 맞는 자료는 버릴 것.\n'
+      + '- 날짜가 맞는 자료를 못 찾으면 숫자를 적지 말고 "최신 자료를 찾지 못했어요"라고만 답하고, 마지막 줄에 [자료기준일: 없음]이라고 쓸 것.\n'
+      + '- 위 "양식 예시"의 숫자는 형식 참고용일 뿐, 현재 데이터로 쓰지 말 것.\n'
+      + '- 지수·종가·등락률 숫자를 쓴 답변은 마지막 줄에 사용한 마감 데이터의 날짜를 [자료기준일: YYYY-MM-DD] 형식으로 적을 것.';
+  }
   return s;
 }
 
@@ -1844,6 +1986,7 @@ function fillRoleForm(id) {
   $('#rlSystem').value = c.system;
   $('#rlDo').value = (c.do || []).join('\n');
   $('#rlDont').value = (c.dont || []).join('\n');
+  $('#rlQuick').value = (c.quick || []).join('\n');
   $('#rlPortrait').innerHTML = avatarIMG(id);
   const edited = !!(state.roles && state.roles[id]);
   $('#rlStatus').textContent = edited ? '✏️ 기본값에서 고친 내용이 있어요' : '기본값 그대로예요';
@@ -1879,9 +2022,11 @@ function saveRoleForm() {
     desc: $('#rlDesc').value.trim() || def.desc,
     system: $('#rlSystem').value.trim(),
     do: toLines($('#rlDo').value),
-    dont: toLines($('#rlDont').value)
+    dont: toLines($('#rlDont').value),
+    quick: toLines($('#rlQuick').value).slice(0, 5)
   };
   if (!v.system) { v.system = def.system; toast('업무 지시문이 비어 있어 기본값을 유지했어요'); }
+  if (!v.quick.length) v.quick = def.quick.slice();
   // 마스의 브리핑 양식·8종목이 실수로 지워지지 않게 한 번 더 확인
   if (id === 'rei' && !(/GOOGL/.test(v.system) && /URA/.test(v.system) && /브리핑/.test(v.system))) {
     if (!confirm('마스 지시문에서 포트폴리오 8종목·브리핑 양식이 빠진 것 같아요.\n그래도 저장할까요?\n(취소 후 "기본값으로 되돌리기"로 복구할 수 있어요)')) return;
@@ -1965,6 +2110,7 @@ function openApi() {
   $('#apiKey').value = state.settings.apiKey || '';
   $('#ghToken').value = state.settings.ghToken || '';
   $('#pinCode').value = state.settings.pinCode || '';
+  $('#apiSearch').value = state.settings.search === false ? 'off' : 'on';
   const m = state.settings.model || 'gemini-2.5-flash';
   const known = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
   if (known.includes(m)) { $('#apiModel').value = m; $('#apiModelCustom').style.display = 'none'; }
@@ -1999,6 +2145,7 @@ function saveApi() {
   state.settings.model = currentModel();
   state.settings.ghToken = $('#ghToken').value.trim();
   state.settings.pinCode = pinRaw;
+  state.settings.search = $('#apiSearch').value !== 'off';
   saveState();
   paintMode(); renderParts(); renderStatus(); updateLunaHint();
   addLog('api', state.settings.apiKey ? 'API 키 저장 · ' + state.settings.model : '데모 모드로 전환');
@@ -2150,7 +2297,7 @@ function bind() {
   });
   $('#chatText').addEventListener('input', e => {
     e.target.style.height = 'auto';
-    e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
+    e.target.style.height = Math.min(132, e.target.scrollHeight) + 'px';
   });
 
   $('#apiSave').onclick = saveApi;
