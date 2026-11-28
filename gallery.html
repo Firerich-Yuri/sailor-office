@@ -10,7 +10,9 @@ iframe{border:0;background:#fff;display:block;border-radius:6px}
 <div class="frames" id="f"></div>
 <script>
 const src = new URL(location.href).searchParams.get('src') || 'index.html';
-const sizes = [[375,812],[480,900],[1280,800]];
+const only = new URL(location.href).searchParams.get('only');
+const ALL = [[375,812],[480,900],[1280,800]];
+const sizes = only ? ALL.filter(s => String(s[0]) === only) : ALL;
 fetch(src).then(r => r.text()).then(html => {
   const inject = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",e=>window.__errs.push(String(e.message)));window.addEventListener("unhandledrejection",e=>window.__errs.push("reject:"+String(e.reason)));</scr' + 'ipt>';
   const doc = html.replace('<head>', '<head>' + inject);
