@@ -1820,7 +1820,7 @@ async function testApi() {
       showTestResult('ok',
         `<b>✅ 연결 성공${auto ? '! (자동 선택된 모델: ' + escapeHTML(chosen.model) + ')' : ' (' + escapeHTML(chosen.model) + ')'}</b>`
         + `<div class="tsub">${escapeHTML(apiSurfaceLabel(chosen.surface))} · <span class="mono">${escapeHTML(chosen.model)}</span></div>`
-        + (auto ? `<div class="tsub">요청한 <span class="mono">${escapeHTML(asked)}</span>는 이 키에서 쓸 수 없어 모델을 자동으로 바꿨어요. <b style="display:inline">저장</b>을 누르면 이 모델로 계속 써요.</div>` : '')
+        + (auto ? `<div class="tsub">요청한 <span class="mono">${escapeHTML(asked)}</span>는 이 키에서 쓸 수 없어 모델을 자동으로 바꿨어요. <b style="display:inline">저장</b>을 누르면 키와 함께 이 모델로 계속 써요.</div>` : '')
         + '<div class="tsub">시도한 경로</div>' + attempts.map(attemptLine).join('')
         + (listed.length ? `<div class="tsub">사용 가능: ${escapeHTML(listed.slice(0, 5).join(', '))}${listed.length > 5 ? ' …' : ''}</div>` : ''));
     } else {
@@ -1919,6 +1919,14 @@ function bind() {
     state.settings.apiKey = '';
     state.settings.apiSurface = '';
     modelChoices = null;
+    const box = $('#apiTestResult');
+    if (box) {
+      delete box.dataset.state;
+      box.className = 'on idle';
+      box.innerHTML = '<div class="tsub">키를 삭제했어요. 새 키를 넣고 연결 테스트를 눌러 주세요.</div>';
+      const cb = $('#apiTestCopy');
+      if (cb) cb.style.display = 'none';
+    }
     $('#apiKey').value = '';
     saveState(); paintMode(); renderParts(); renderStatus();
     toast('키를 삭제했어요 · 데모 모드');
