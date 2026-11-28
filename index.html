@@ -328,7 +328,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 /* ---------- 🫧 상태 모션 말풍선 ---------- */
 .room{container-type:inline-size}
 .mood-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
-.mood-bubble{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s ease;pointer-events:none;
+.mood-bubble{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s ease;pointer-events:none;font-size:0;line-height:0;
   --mbg:rgba(255,253,247,.9);--mbt:rgba(255,255,255,.95)}
 .mood-bubble[data-char="yuri"]{--mbg:rgba(255,246,212,.92);--mbt:rgba(255,252,238,.97)}
 .mood-bubble[data-char="luna"]{--mbg:rgba(243,238,255,.92);--mbt:rgba(252,250,255,.97)}
@@ -347,7 +347,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .mood-bubble.on{opacity:1}
 .mood-bubble.on .mb{animation:moodPop .42s cubic-bezier(.34,1.56,.64,1) both,moodBob 2.8s ease-in-out .42s infinite}
 @keyframes moodPop{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.07);opacity:1}100%{transform:scale(1);opacity:1}}
-@keyframes moodBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-1deg)}}
+@keyframes moodBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(1.5px) rotate(.8deg)}}
 .no-motion .mood-bubble{opacity:0!important;transition:none}
 .no-motion .mood-bubble .mb{animation:none!important}
 @media (prefers-reduced-motion:reduce){.mood-bubble .mb{animation:none!important}}
@@ -451,10 +451,10 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
             <button class="hotspot" data-char="minako" title="비너스와 대화" aria-label="비너스와 대화" style="left:53.5%;top:68.5%;width:16%;height:18%"></button>
           </div>
           <div class="badges">
-            <button class="badge" data-char="yuri" aria-label="유리 대표님과 대화" style="left:48%;top:35.0%;animation-delay:0.00s"><span class="b-em">👑</span>유리 대표님</button>
-            <button class="badge small" data-char="luna" aria-label="루나와 대화" style="left:70.5%;top:35.5%;animation-delay:0.32s"><span class="b-em">🐈‍⬛</span>루나</button>
-            <button class="badge" data-char="ami" aria-label="머큐리와 대화" style="left:30%;top:56.5%;animation-delay:0.64s"><span class="b-em">📝</span>머큐리 <small>블로그</small></button>
-            <button class="badge" data-char="rei" aria-label="마스와 대화" style="left:69.5%;top:55.0%;animation-delay:0.96s"><span class="b-em">💰</span>마스 <small>수익화</small></button>
+            <button class="badge" data-char="yuri" aria-label="유리 대표님과 대화" style="left:48.5%;top:34.5%;animation-delay:0.00s"><span class="b-em">👑</span>유리 대표님</button>
+            <button class="badge small" data-char="luna" aria-label="루나와 대화" style="left:70.5%;top:34.5%;animation-delay:0.32s"><span class="b-em">🐈‍⬛</span>루나</button>
+            <button class="badge" data-char="ami" aria-label="머큐리와 대화" style="left:28%;top:55.5%;animation-delay:0.64s"><span class="b-em">📝</span>머큐리 <small>블로그</small></button>
+            <button class="badge" data-char="rei" aria-label="마스와 대화" style="left:66%;top:54.0%;animation-delay:0.96s"><span class="b-em">💰</span>마스 <small>수익화</small></button>
             <button class="badge" data-char="makoto" aria-label="주피터와 대화" style="left:24%;top:78.0%;animation-delay:1.28s"><span class="b-em">🌱</span>주피터 <small>시니어향</small></button>
             <button class="badge" data-char="minako" aria-label="비너스와 대화" style="left:56.5%;top:78.0%;animation-delay:1.60s"><span class="b-em">日</span>비너스 <small>일본향</small></button>
             <button class="badge small" data-goto="meet" aria-label="대회의실로 이동" style="left:13%;top:47%;animation-delay:1.92s"><span class="b-em">🏛️</span>대회의실</button>
@@ -463,8 +463,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
           <div class="mood-layer" aria-hidden="true">
             <div class="mood-bubble" data-char="yuri" data-state="☕ 홀짝" style="left:52%;top:12.9%"><span class="mb"><span class="mb-tx">☕ 홀짝</span></span></div>
             <div class="mood-bubble" data-char="luna" data-state="👀 감시 중" style="left:68%;top:22.4%"><span class="mb"><span class="mb-tx">👀 감시 중</span></span></div>
-            <div class="mood-bubble" data-char="ami" data-state="⌨️ 타닥타닥" style="left:27%;top:40.2%"><span class="mb"><span class="mb-tx">⌨️ 타닥타닥</span></span></div>
-            <div class="mood-bubble" data-char="rei" data-state="📊 분석 중" style="left:66%;top:40.7%"><span class="mb"><span class="mb-tx">📊 분석 중</span></span></div>
+            <div class="mood-bubble" data-char="ami" data-state="⌨️ 타닥타닥" style="left:25%;top:39.5%"><span class="mb"><span class="mb-tx">⌨️ 타닥타닥</span></span></div>
+            <div class="mood-bubble" data-char="rei" data-state="📊 분석 중" style="left:64%;top:41%"><span class="mb"><span class="mb-tx">📊 분석 중</span></span></div>
             <div class="mood-bubble" data-char="makoto" data-state="☕ 따뜻한 차" style="left:36%;top:62.2%"><span class="mb"><span class="mb-tx">☕ 따뜻한 차</span></span></div>
             <div class="mood-bubble" data-char="minako" data-state="🎀 릴스 구상" style="left:61%;top:60.6%"><span class="mb"><span class="mb-tx">🎀 릴스 구상</span></span></div>
           </div>
