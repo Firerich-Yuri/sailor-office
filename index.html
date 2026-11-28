@@ -166,6 +166,9 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,116,20,.45)}
 .send[disabled]{opacity:.5}
 .note{font-size:10.5px;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:6px}
+#lunaSendStatus{display:none;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid transparent;font-size:11px;font-weight:600;line-height:1.5;word-break:break-word}
+#lunaSendStatus.ok{display:block;background:#F0F8F1;border-color:#BEE0C5;color:#3E7A4B}
+#lunaSendStatus.bad{display:block;background:#FDECEC;border-color:#EFC4C4;color:#A44A4A}
 #apiTestResult{display:none;margin-top:10px;border:1.6px solid var(--line2);border-radius:12px;background:#FFFDF6;padding:9px 10px;font-size:11px;line-height:1.55;color:var(--ink);word-break:break-word;white-space:normal;user-select:text;-webkit-user-select:text}
 #apiTestResult.on{display:block}
 #apiTestResult.ok{border-color:#A9D6B2;background:#EFF9F0}
@@ -517,6 +520,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
           <span class="ps-sw" aria-hidden="true"></span>
         </button>
         <div class="note" id="lunaHint" style="display:none;line-height:1.55">🌙 피클 앱 채팅으로 직접 말씀하시거나, 🔑 API 설정에서 GitHub 토큰을 넣으면 웹에서도 바로 루나에게 보낼 수 있어요.</div>
+        <div id="lunaSendStatus" role="status" aria-live="polite"></div>
         <button class="btn full" id="taskAdd" style="margin-top:9px">＋ 작업 추가</button>
       </div>
       <div class="filters" id="taskFilters">
@@ -1525,7 +1529,7 @@ async function syncLuna(manual) {
   syncing = true;
   setSyncBusy(true);
   try {
-    const res = await fetch(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const res = await fetch(RAW_URL + '?t=' + Date.now());
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     state.syncCache = { fetchedAt: now(), data: data };
@@ -1566,7 +1570,7 @@ async function pushToLuna(title, dept, pri) {
     'Accept': 'application/vnd.github+json',
     'Content-Type': 'application/json'
   };
-  const g = await fetch(API_URL + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: headers, cache: 'no-store' });
+  const g = await fetch(API_URL + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: headers });
   let doc = { version: 1, updatedAt: '', inbox: [], dispatches: [] };
   let sha = '';
   if (g.ok) {
@@ -1614,6 +1618,12 @@ async function pushToLuna(title, dept, pri) {
 function sendLunaOn() {
   const b = $('#taskSendLuna');
   return !!(b && b.getAttribute('aria-pressed') === 'true');
+}
+function setLunaStatus(kind, msg) {
+  const box = $('#lunaSendStatus');
+  if (!box) return;
+  box.className = kind || '';
+  box.textContent = msg || '';
 }
 function updateLunaHint() {
   const hint = $('#lunaHint');
@@ -1928,12 +1938,15 @@ function bind() {
     const label = btn.textContent;
     btn.disabled = true;
     btn.textContent = '🌙 루나에게 보내는 중…';
+    setLunaStatus('', '');
     try {
       await pushToLuna(t, dept, pri);
+      setLunaStatus('ok', '✅ GitHub에 전달 완료! (5분 안에 루나가 배분해요)');
       toast('🌙 루나에게 보냈어요 · 5분 안에 배분돼요');
       addLog('sync', '피클 전송 · ' + t.slice(0, 26));
       setTimeout(function () { syncLuna(false); }, 1500);
     } catch (e) {
+      setLunaStatus('bad', '❌ 전송 실패: ' + (e.message || '네트워크'));
       toast('전송 실패 · ' + (e.message || '네트워크'));
     } finally {
       btn.disabled = false;
