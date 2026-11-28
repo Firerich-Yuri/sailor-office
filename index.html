@@ -246,6 +246,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 /* ---------- 루나 정기체크(피클 동기화) ---------- */
 .sync-card{background:linear-gradient(180deg,#FFFDF6,#FCF4E3)}
 .sync-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sync-head .btn{flex:0 0 auto;white-space:nowrap}
+@media (max-width:400px){.sync-head .btn{font-size:10.5px;padding:6px 9px}}
 .sync-head b{font-size:13.5px;letter-spacing:-.3px}
 .sync-meta{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.4}
 .dsub{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--brown);margin:11px 0 0}
