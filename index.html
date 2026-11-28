@@ -1171,6 +1171,7 @@ const ST_STYLE = {
   working:  { em: '🔄', label: '진행 중',   cls: 's-run' },
   running:  { em: '🔄', label: '진행 중',   cls: 's-run' },
   in_progress: { em: '🔄', label: '진행 중', cls: 's-run' },
+  routed:   { em: '📮', label: '배분 완료', cls: 's-run' },
   done:     { em: '✅', label: '완료',      cls: 's-done' },
   processed: { em: '✅', label: '처리 완료', cls: 's-done' },
   error:    { em: '⚠️', label: '확인 필요', cls: 's-bad' }
@@ -1319,6 +1320,8 @@ async function pushToLuna(title, dept, pri) {
   const item = {
     id: 'web-' + uid(),
     title: title,
+    // 정기체크(check.sh)가 읽는 본문 필드 — 루나가 바로 읽을 수 있게 제목+담당 희망을 담아요
+    text: title + '\n담당 희망: ' + dept + ' · 우선순위: ' + pri,
     dept: dept,
     pri: pri,
     assignee: 'luna',
